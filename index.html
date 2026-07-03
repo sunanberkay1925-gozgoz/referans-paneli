@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referans Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f4; --surface:#fff; --ink:#12262c; --muted:#5f7982;
+    --line:#dbe6e8; --accent:#0d7f8a; --accent-deep:#0a5b64; --accent-soft:#e2f1f2;
+    --danger:#bd3f2a; --danger-soft:#f8e6e2;
+    --gold:#d99a1e; --gold-deep:#a5710f; --gold-soft:#fbf0d6;
+    --shadow:0 1px 2px rgba(18,38,44,.05),0 8px 24px rgba(18,38,44,.06);
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1719; --surface:#182226; --ink:#e6eef0; --muted:#8fa6ad;
+    --line:#2a383d; --accent:#2aa5b0; --accent-deep:#4cc4ce; --accent-soft:#1d3339;
+    --danger:#e2664f; --danger-soft:#3a221d;
+    --gold:#e2b23e; --gold-deep:#f0cf6a; --gold-soft:#332a15;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{transition:background .3s}
+  body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;transition:background .3s,color .3s}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+  [hidden]{display:none!important}
+
+  /* Header */
+  header{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+  .logo{width:44px;height:44px;border-radius:13px;flex-shrink:0;background:linear-gradient(145deg,var(--accent),var(--accent-deep));display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(13,127,138,.32)}
+  .logo svg{width:24px;height:24px}
+  h1{font-size:1.26rem;font-weight:800;letter-spacing:-.02em}
+  .sub{font-size:.8rem;color:var(--muted);font-weight:500}
+
+  /* Tab bar */
+  .tabbar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px}
+  .tab-btn{flex:1;background:transparent;color:var(--muted);padding:10px 4px;font-size:.8rem;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+  .tab-btn.active{background:var(--accent-soft);color:var(--accent-deep)}
+
+  /* Rank / progress banner */
+  .rank{background:linear-gradient(135deg,#fff,#fbf6e9);border:1px solid #eeddb4;border-radius:18px;padding:15px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .rank-top{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+  .rank-badge{width:46px;height:46px;border-radius:13px;background:var(--gold-soft);display:grid;place-items:center;font-size:1.5rem;flex-shrink:0}
+  .rank-info{flex:1;min-width:0}
+  .rank-name{font-weight:800;font-size:1rem;color:var(--gold-deep)}
+  .rank-sub{font-size:.78rem;color:var(--muted);font-weight:600}
+  .rank-chev{color:var(--gold);flex-shrink:0;transition:transform .28s ease}
+  .rank-chev.open{transform:rotate(90deg)}
+  .bar{height:8px;background:#f0e6ca;border-radius:20px;margin-top:11px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#eab94a);border-radius:20px;transition:width .5s ease}
+
+  .stats{display:flex;gap:10px;margin-bottom:16px}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(18,38,44,.04)}
+  .stat b{font-size:1.4rem;font-weight:800;display:block;letter-spacing:-.02em}
+  .stat span{font-size:.76rem;color:var(--muted);font-weight:600}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:10px;margin-bottom:14px}
+  .search{position:relative;flex:1}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+  .search input{padding-left:40px}
+  input,textarea{font-family:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;width:100%;transition:border-color .15s}
+  input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:60px}
+
+  button{font-family:inherit;cursor:pointer;border:none;font-weight:700;border-radius:11px;transition:transform .08s,filter .15s,background .15s}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+  .btn-primary{background:var(--accent);color:#fff;padding:13px 18px;font-size:.95rem;box-shadow:0 4px 12px rgba(13,127,138,.28);display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-primary svg{width:18px;height:18px}
+  .btn-ghost{background:#fff;color:var(--muted);padding:12px 16px;font-size:.9rem;border:1px solid var(--line)}
+  .btn-ghost:hover{background:#f0f4f5}
+  .btn-danger{background:var(--danger);color:#fff;padding:13px 18px;flex:1}
+  .btn-gold{background:var(--gold);color:#fff;padding:12px 15px;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:7px}
+  .btn-gold svg{width:16px;height:16px}
+  .add-cust{margin-bottom:16px}
+
+  /* Cards */
+  .cust{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:11px;box-shadow:0 1px 2px rgba(18,38,44,.04);cursor:pointer;transition:box-shadow .15s,transform .08s;display:flex;align-items:center;gap:13px}
+  .cust:hover{box-shadow:var(--shadow)}
+  .cust:active{transform:scale(.99)}
+  .avatar{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent-deep);display:grid;place-items:center;font-weight:800;font-size:1.05rem;flex-shrink:0}
+  .cust-mid{flex:1;min-width:0}
+  .cust-name{font-weight:700;font-size:1.02rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cust-meta{font-size:.82rem;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cust-count{flex-shrink:0;text-align:center}
+  .cust-count b{font-size:1.15rem;font-weight:800;color:var(--accent);display:block;line-height:1}
+  .cust-count span{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+
+  /* Detail */
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;color:var(--muted);font-size:.92rem;padding:6px 0;margin-bottom:8px}
+  .back svg{width:18px;height:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .detail-name{font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+  .job-badge{display:inline-block;font-size:.74rem;font-weight:700;color:var(--accent-deep);background:var(--accent-soft);padding:3px 10px;border-radius:20px;margin-top:6px}
+  .detail-btns{display:flex;gap:6px;flex-shrink:0}
+  .infoline{display:flex;align-items:flex-start;gap:9px;font-size:.92rem;padding:5px 0;color:var(--ink)}
+  .infoline svg{width:16px;height:16px;color:var(--accent);flex-shrink:0;margin-top:2px}
+  .infoline a{color:inherit;text-decoration:none}
+  .infoline a:hover{color:var(--accent);text-decoration:underline}
+  .infoline.note{color:var(--muted);background:#f7fafb;border-radius:10px;padding:10px 12px;margin-top:6px}
+
+  .icon-btn{width:36px;height:36px;display:grid;place-items:center;background:#f4f8f8;border-radius:10px;color:var(--muted)}
+  .icon-btn svg{width:17px;height:17px}
+  .icon-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .icon-btn.del:hover{background:var(--danger-soft);color:var(--danger)}
+
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+  .section-head h3{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--accent-deep)}
+  .section-head .n{background:var(--accent-soft);color:var(--accent-deep);font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:7px}
+
+  .ref{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:11px}
+  .ref-dot{width:34px;height:34px;border-radius:10px;background:#eef6f6;color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+  .ref-dot svg{width:16px;height:16px}
+  .ref-body{flex:1;min-width:0}
+  .ref-name{font-weight:700;font-size:.98rem}
+  .ref-sub{font-size:.85rem;color:var(--muted)}
+  .ref-sub a{color:var(--accent);text-decoration:none;font-weight:600}
+  .ref-btns{display:flex;gap:5px;flex-shrink:0}
+  .mini-btn{width:30px;height:30px;display:grid;place-items:center;background:#f4f8f8;border-radius:8px;color:var(--muted)}
+  .mini-btn svg{width:15px;height:15px}
+  .mini-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .mini-btn.del:hover{background:var(--danger-soft);color:var(--danger)}
+
+  /* Calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .cal-nav-btn{width:36px;height:36px;display:grid;place-items:center;background:#f4f8f8;border-radius:10px;color:var(--muted);font-size:1.15rem;line-height:1}
+  .cal-nav-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .cal-month-label{font-weight:800;font-size:1.05rem;text-transform:capitalize}
+  .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+  .cal-weekdays span{text-align:center;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer;gap:3px}
+  .cal-day:hover{background:#f0f4f5}
+  .cal-day.other-month{color:#c7d5d8;cursor:default}
+  .cal-day.other-month:hover{background:transparent}
+  .cal-day.today{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cal-day.selected{background:var(--accent);color:#fff;box-shadow:none}
+  .cal-day .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .cal-day.selected .dot{background:#fff}
+  .cal-jump{margin-top:16px}
+  .cal-jump label{font-size:.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+
+  /* States */
+  .empty{text-align:center;padding:40px 20px;color:var(--muted)}
+  .empty svg{width:48px;height:48px;color:#c3d4d7;margin-bottom:12px}
+  .empty h3{font-size:1rem;color:var(--ink);margin-bottom:5px;font-weight:700;text-transform:none;letter-spacing:0}
+  .empty p{font-size:.87rem}
+  .empty-sm{text-align:center;padding:22px;color:var(--muted);font-size:.87rem;background:#f7fafb;border-radius:12px;border:1px dashed var(--line)}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(12,38,44,.55);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .overlay.show{display:flex}
+  .modal{background:var(--surface);width:100%;max-width:540px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:rise .22s ease}
+  @media(min-width:560px){.overlay{align-items:center}.modal{border-radius:22px}}
+  @keyframes rise{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .modal h2{font-size:1.15rem;font-weight:800;margin-bottom:4px}
+  .modal .msg{font-size:.9rem;color:var(--muted);margin-bottom:16px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+  .field label .req{color:var(--danger)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;gap:10px;margin-top:6px}
+  .modal-actions .btn-primary,.modal-actions .btn-danger{flex:1}
+
+  /* Achievements list */
+  .ach{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .ach:last-child{border-bottom:none}
+  .ach-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;flex-shrink:0;background:var(--gold-soft)}
+  .ach.locked .ach-ic{background:#f0f2f3;filter:grayscale(1);opacity:.55}
+  .ach-t{flex:1}
+  .ach-t b{font-weight:700;font-size:.96rem}
+  .ach.locked .ach-t b{color:var(--muted)}
+  .ach-t span{font-size:.8rem;color:var(--muted);display:block}
+  .ach-n{font-size:1rem;font-weight:800;color:var(--gold-deep);min-width:22px;text-align:center}
+  .ach.locked .ach-n{color:var(--muted)}
+  .ach-prog{height:6px;background:var(--line);border-radius:20px;margin-top:7px;overflow:hidden}
+  .ach-prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-deep));border-radius:20px}
+  .ach-prog-txt{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:3px}
+
+  /* Celebrate */
+  #celebrate .modal{text-align:center}
+  .cel-ic{font-size:4rem;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+  .cel-t{font-size:1.4rem;font-weight:800;color:var(--gold-deep);margin:8px 0 6px}
+  .cel-m{font-size:.98rem;color:var(--ink);margin-bottom:18px;line-height:1.5}
+
+  /* Stats */
+  .stat-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .stat-summary .sc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:0 1px 2px rgba(18,38,44,.04)}
+  .stat-summary .sc b{font-size:1.5rem;font-weight:800;display:block;letter-spacing:-.02em;color:var(--accent-deep)}
+  .stat-summary .sc span{font-size:.76rem;color:var(--muted);font-weight:600}
+  .chart-card{padding:16px}
+  .period-tabs{display:flex;gap:6px;background:#f2f6f7;border-radius:11px;padding:4px;margin-bottom:16px}
+  .period-btn{flex:1;background:transparent;color:var(--muted);padding:8px;font-size:.85rem;border-radius:8px}
+  .period-btn.active{background:#fff;color:var(--accent-deep);box-shadow:0 1px 3px rgba(18,38,44,.1)}
+  /* Column chart (time) */
+  .chart{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:10px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .chart .col .barwrap{width:100%;display:flex;align-items:flex-end;justify-content:center;flex:1}
+  .chart .col .bar{width:70%;max-width:34px;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-radius:7px 7px 3px 3px;min-height:3px;transition:height .4s ease;position:relative}
+  .chart .col .bar .val{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:800;color:var(--accent-deep)}
+  .chart .col .lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* Horizontal bars (district/job) */
+  .chart-bars{display:flex;flex-direction:column;gap:11px}
+  .hbar{display:flex;align-items:center;gap:10px}
+  .hbar .hlbl{width:34%;font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+  .hbar .htrack{flex:1;background:#eef3f4;border-radius:20px;height:22px;overflow:hidden;position:relative}
+  .hbar .hfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-deep));border-radius:20px;min-width:2px;transition:width .5s ease}
+  .hbar .hval{font-size:.8rem;font-weight:800;color:var(--accent-deep);width:26px;text-align:right;flex-shrink:0}
+
+  /* Oracle */
+  .oracle-wrap{text-align:center;padding:8px 4px 20px}
+  .oracle-orb{font-size:5rem;line-height:1;margin:10px 0 4px;filter:drop-shadow(0 8px 20px rgba(13,127,138,.35));animation:orbFloat 3.5s ease-in-out infinite}
+  @keyframes orbFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  .oracle-title{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:var(--ink)}
+  .oracle-desc{font-size:.92rem;color:var(--muted);max-width:420px;margin:0 auto 22px;line-height:1.5}
+  .btn-oracle{background:linear-gradient(135deg,#7b3fe4,#4a1fb8);color:#fff;padding:16px 26px;font-size:1.05rem;font-weight:800;border-radius:16px;box-shadow:0 8px 24px rgba(74,31,184,.4);width:100%;max-width:360px;margin:0 auto;display:block}
+  .btn-oracle:hover{filter:brightness(1.08)}
+  .btn-oracle:disabled{opacity:.65}
+  .oracle-thinking{margin:6px auto 24px;max-width:420px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(150deg,#4a1fb8,#2a1065);border-radius:20px;padding:26px 18px;box-shadow:0 10px 30px rgba(74,31,184,.35)}
+  .oracle-spark{font-size:3.2rem;animation:sparkPulse 1s ease-in-out infinite}
+  @keyframes sparkPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(10deg)}}
+  .oracle-phrase{font-size:1.15rem;font-weight:800;color:#f5f0ff;min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:0 10px;animation:phraseIn .4s ease;line-height:1.4}
+  @keyframes phraseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .oracle-dots{display:flex;gap:7px}
+  .oracle-dots span{width:9px;height:9px;border-radius:50%;background:#c9b3ff;animation:dotB 1.2s ease-in-out infinite}
+  .oracle-dots span:nth-child(2){animation-delay:.18s}
+  .oracle-dots span:nth-child(3){animation-delay:.36s}
+  @keyframes dotB{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-9px);opacity:1}}
+  .oracle-result{margin:8px auto 22px;max-width:440px;text-align:left;animation:resultIn .5s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes resultIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+  .oracle-card{background:linear-gradient(150deg,#fff,#f3eeff);border:1.5px solid #d9c9f5;border-radius:20px;padding:20px;box-shadow:0 12px 30px rgba(74,31,184,.15)}
+  .oracle-card .crown{text-align:center;font-size:2rem;margin-bottom:4px}
+  .oracle-card .pick-lbl{text-align:center;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#7b3fe4;margin-bottom:14px}
+  .oracle-rname{font-size:1.35rem;font-weight:800;letter-spacing:-.01em;text-align:center;margin-bottom:4px;color:#1a1030}
+  .oracle-phone-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#0d7f8a;color:#fff;font-weight:700;padding:12px;border-radius:12px;text-decoration:none;margin:12px 0;font-size:1rem}
+  .oracle-phone-btn svg{width:18px;height:18px}
+  .oracle-meta{font-size:.9rem;color:#2a2145;line-height:1.7}
+  .oracle-meta .ml{display:flex;gap:8px;padding:3px 0}
+  .oracle-meta .ml b{color:#6b5b8a;font-weight:600;min-width:70px;flex-shrink:0}
+  .oracle-from{margin-top:14px;padding-top:14px;border-top:1px dashed #d9c9f5;font-size:.86rem;color:#6b5b8a}
+  .oracle-log{margin-top:14px;background:rgba(123,63,228,.08);border-radius:12px;padding:12px}
+  .oracle-log-h{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#7b3fe4}
+  .oracle-log-h.drawer-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+  .oracle-log-h .drawer-chevron{width:18px;height:18px;color:#7b3fe4}
+  .oracle-log-body{margin-top:8px}
+  .oracle-log-item{display:flex;gap:8px;font-size:.82rem;line-height:1.45;padding:5px 0;border-top:1px solid rgba(123,63,228,.15);color:#2a2145}
+  .oracle-log-item:first-of-type{border-top:none}
+  .oracle-log-item .ol-date{color:#6b5b8a;font-weight:600;font-size:.72rem}
+  .oracle-from b{color:#1a1030}
+  .oracle-gobtn{display:block;text-align:center;margin-top:14px;background:#efe8fc;color:#4a1fb8;font-weight:700;padding:11px;border-radius:11px;width:100%;font-size:.9rem}
+  .oracle-pool{font-size:.82rem;color:var(--muted);margin-top:18px;font-weight:600}
+  .oracle-empty{background:#f7fafb;border:1px dashed var(--line);border-radius:14px;padding:24px 18px;color:var(--muted);font-size:.9rem;max-width:420px;margin:0 auto 20px;line-height:1.5}
+
+  /* Call status */
+  .call-status{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+  .cs-btn{font-size:.74rem;font-weight:700;padding:5px 10px;border-radius:20px;border:1.5px solid var(--line);background:#fff;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+  .cs-btn.active-wait{background:#fff4e0;border-color:#f0c674;color:#a5710f}
+  .cs-btn.active-later{background:#e7f0fb;border-color:#9dc0ec;color:#2c5f9e}
+  .cs-btn.active-done{background:#e5f5ea;border-color:#8ccfa3;color:#1f7a44}
+  .ref.done-ref{opacity:.62}
+  .ref-status-tag{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .tag-wait{background:#fff4e0;color:#a5710f}
+  .tag-later{background:#e7f0fb;color:#2c5f9e}
+  .tag-done{background:#e5f5ea;color:#1f7a44}
+
+  /* Settings */
+  .settings-section{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .settings-section:last-of-type{border-bottom:none;padding-bottom:0}
+  .settings-section h3{font-size:.88rem;font-weight:800;margin-bottom:6px}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:2px 0}
+  .drawer-chevron{width:20px;height:20px;color:var(--muted);transition:transform .28s ease;flex-shrink:0}
+  .drawer-chevron.open{transform:rotate(90deg)}
+  .drawer-badge{display:inline-block;font-size:.72rem;font-weight:800;color:#fff;background:var(--danger);border-radius:20px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+  .settings-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:12px}
+
+  /* PIN lock screen */
+  .pin-lock{position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,var(--accent-deep),#0a3438);display:flex;align-items:center;justify-content:center;padding:20px}
+  .pin-lock-card{text-align:center;max-width:320px;width:100%}
+  .pin-lock-icon{font-size:3.2rem;margin-bottom:6px}
+  .pin-lock-title{color:#fff;font-size:1.3rem;font-weight:800;margin-bottom:6px}
+  .pin-lock-sub{color:#bcdadd;font-size:.88rem;margin-bottom:20px}
+  .pin-lock-input{width:100%;max-width:280px;text-align:center;font-size:1.6rem;letter-spacing:.5em;padding:14px;border-radius:14px;border:none;margin-bottom:8px}
+  .pin-lock-error{color:#ffb4a3;font-size:.82rem;font-weight:700;min-height:1.4em;margin-bottom:14px}
+  .pin-forgot-link{background:none;color:#bcdadd;font-size:.82rem;font-weight:600;text-decoration:underline;padding:14px 8px 4px}
+
+  /* Reminders */
+  #remind-banner{margin-bottom:14px}
+  .remind-banner-inner{background:linear-gradient(135deg,#fff,#fdeee8);border:1px solid #f3c9b3;border-radius:16px;padding:14px 15px;box-shadow:var(--shadow)}
+  .remind-title{font-weight:800;font-size:.92rem;color:#a5451f;margin-bottom:4px}
+  .remind-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f6ddd0}
+  .remind-item:first-of-type{border-top:none;padding-top:8px}
+  .remind-item-main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .remind-item-main b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .remind-item-main span{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .remind-call{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;background:var(--accent);color:#fff;border-radius:10px;text-decoration:none;font-size:1rem}
+  .remind-more{font-size:.78rem;color:var(--muted);text-align:center;padding-top:8px}
+
+  /* Call log */
+  .ref-log{margin:8px 0 2px;padding:8px 10px;background:var(--bg);border-radius:10px;display:flex;flex-direction:column;gap:7px}
+  .ref-log-item{display:flex;gap:7px;font-size:.8rem;line-height:1.4}
+  .ref-log-item .rl-ic{flex-shrink:0}
+  .ref-log-item b{font-weight:700}
+  .ref-log-item .rl-date{color:var(--muted);font-weight:600;font-size:.72rem}
+
+  /* Trash */
+  .trash-item{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .trash-item:last-of-type{border-bottom:none}
+  .trash-ic{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:1.1rem}
+  .trash-main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .trash-main b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trash-main span{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trash-ttl{color:var(--danger);font-weight:700}
+  .trash-actions{display:flex;gap:5px;flex-shrink:0}
+
+  /* Theme toggle - iPhone switch style */
+  .theme-switch{position:relative;width:62px;height:32px;border-radius:20px;flex-shrink:0;cursor:pointer;background:linear-gradient(135deg,#fcd34d,#f59e0b);transition:background .35s;border:none;padding:0;overflow:hidden}
+  html[data-theme="dark"] .theme-switch{background:linear-gradient(135deg,#1e293b,#334155)}
+  .theme-switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.4,1.3,.5,1);display:grid;place-items:center;font-size:.9rem}
+  html[data-theme="dark"] .theme-switch .knob{transform:translateX(30px)}
+  .theme-switch .knob .sun{display:block}
+  .theme-switch .knob .moon{display:none}
+  html[data-theme="dark"] .theme-switch .knob .sun{display:none}
+  html[data-theme="dark"] .theme-switch .knob .moon{display:block}
+  .theme-switch .bg-star{position:absolute;color:#fff;font-size:.6rem;opacity:0;transition:opacity .35s}
+  html[data-theme="dark"] .theme-switch .bg-star{opacity:.8}
+  .theme-switch .s1{top:6px;left:9px}.theme-switch .s2{top:16px;left:16px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--surface);padding:12px 20px;border-radius:12px;font-size:.9rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:transform .3s,opacity .3s;z-index:80;pointer-events:none;max-width:88%;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+<script>
+  // Tema parlaması olmasın diye erken uygula
+  try{var __t=localStorage.getItem('panel_theme_v1');if(__t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C12 2.5 5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5z"/></svg></div>
+    <div style="flex:1"><h1>Referans Paneli</h1><div class="sub">Müşteriler ve verdikleri referanslar</div></div>
+    <button class="theme-switch" id="theme-switch" onclick="toggleTheme()" title="Gece / Gündüz" aria-label="Tema değiştir">
+      <span class="bg-star s1">✦</span><span class="bg-star s2">✦</span>
+      <span class="knob"><span class="sun">☀️</span><span class="moon">🌙</span></span>
+    </button>
+    <button class="icon-btn" onclick="openSettings()" title="Ayarlar" style="margin-left:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </header>
+
+  <div class="tabbar" id="tabbar">
+    <button class="tab-btn active" id="tab-btn-list" onclick="showList()">👥 Müşteriler</button>
+    <button class="tab-btn" id="tab-btn-cal" onclick="showCalendarView()">📅 Takvim</button>
+    <button class="tab-btn" id="tab-btn-stats" onclick="showStatsView()">📊 İstatistik</button>
+    <button class="tab-btn" id="tab-btn-oracle" onclick="showOracleView()">🔮 Kahin</button>
+  </div>
+
+  <!-- ========== LIST VIEW ========== -->
+  <section id="view-list">
+    <div id="remind-banner" hidden></div>
+
+    <div class="rank" id="rank-banner">
+      <div class="rank-top" onclick="toggleRankDrawer()">
+        <div class="rank-badge" id="rank-ic">🌱</div>
+        <div class="rank-info">
+          <div class="rank-name" id="rank-name">Başarımlar</div>
+          <div class="rank-sub" id="rank-count">0/0 başarım açıldı</div>
+        </div>
+        <svg class="rank-chev drawer-chevron" id="rank-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div id="rank-drawer" hidden>
+        <div class="bar" style="margin-top:11px"><div class="bar-fill" id="rank-bar" style="width:0%"></div></div>
+        <div class="rank-sub" id="rank-sub" style="margin-top:8px"></div>
+        <button class="btn-ghost" style="width:100%;margin-top:12px" onclick="openAchievements()">Tüm başarımları gör →</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stat-cust">0</b><span>Müşteri</span></div>
+      <div class="stat"><b id="stat-ref">0</b><span>Referans</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" type="text" placeholder="Müşteri adı, telefon, meslekte ara...">
+      </div>
+    </div>
+
+    <button class="btn-primary add-cust" id="add-cust-btn" onclick="openCustomerForm()" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Yeni Müşteri Ekle
+    </button>
+
+    <div id="customers"><div class="empty-sm">Yükleniyor...</div></div>
+  </section>
+
+  <!-- ========== CALENDAR VIEW ========== -->
+  <section id="view-calendar" hidden>
+    <div class="card">
+      <div class="cal-head">
+        <button class="cal-nav-btn" onclick="calShift(-1)" aria-label="Önceki ay">‹</button>
+        <div class="cal-month-label" id="cal-month-label"></div>
+        <button class="cal-nav-btn" onclick="calShift(1)" aria-label="Sonraki ay">›</button>
+      </div>
+      <div class="cal-weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-jump">
+        <label for="cal-jump">Tarihe git</label>
+        <input type="date" id="cal-jump" onchange="calJumpToDate(this.value)">
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3 id="cal-day-title">Bugün</h3>
+      <span class="n" id="cal-day-count">0</span>
+    </div>
+    <div id="cal-day-list"></div>
+  </section>
+
+  <!-- ========== STATS VIEW ========== -->
+  <section id="view-stats" hidden>
+    <div class="stat-summary" id="stat-summary"></div>
+
+    <div class="section-head"><h3>Zaman İçinde Referanslar</h3></div>
+    <div class="card chart-card">
+      <div class="period-tabs">
+        <button class="period-btn active" id="pbtn-week" onclick="setStatPeriod('week')">Haftalık</button>
+        <button class="period-btn" id="pbtn-month" onclick="setStatPeriod('month')">Aylık</button>
+      </div>
+      <div class="chart" id="chart-time"></div>
+    </div>
+
+    <div class="section-head"><h3>İlçelere Göre Referanslar</h3></div>
+    <div class="card chart-card">
+      <div class="chart-bars" id="chart-district"></div>
+    </div>
+
+    <div class="section-head"><h3>Mesleklere Göre Referanslar</h3></div>
+    <div class="card chart-card">
+      <div class="chart-bars" id="chart-job"></div>
+    </div>
+  </section>
+
+  <!-- ========== ORACLE VIEW ========== -->
+  <section id="view-oracle" hidden>
+    <div class="oracle-wrap">
+      <div class="oracle-orb" id="oracle-orb">🔮</div>
+      <h2 class="oracle-title">Müşteri Kahini</h2>
+      <p class="oracle-desc" id="oracle-desc">Kimi aramak istediğine karar veremiyor musun? Kahine sor! Aranmayı bekleyen referanslar arasından senin için birini seçsin.</p>
+
+      <div class="oracle-thinking" id="oracle-thinking" hidden>
+        <div class="oracle-spark" id="oracle-icon">✨</div>
+        <div class="oracle-phrase" id="oracle-phrase">Kristal küre düşünüyor…</div>
+        <div class="oracle-dots"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="oracle-result" id="oracle-result" hidden></div>
+
+      <button class="btn-oracle" id="oracle-btn" onclick="askOracle()">
+        <span id="oracle-btn-txt">🔮 Kahine Sor</span>
+      </button>
+      <div class="oracle-pool" id="oracle-pool"></div>
+    </div>
+  </section>
+
+  <!-- ========== DETAIL VIEW ========== -->
+  <section id="view-detail" hidden>
+    <button class="back" onclick="goBackFromDetail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Geri</button>
+
+    <div class="card">
+      <div class="detail-head">
+        <div>
+          <div class="detail-name" id="d-name"></div>
+          <div id="d-job"></div>
+        </div>
+        <div class="detail-btns">
+          <button class="icon-btn" onclick="editCurrentCustomer()" title="Düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+          <button class="icon-btn del" onclick="deleteCurrentCustomer()" title="Sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+        </div>
+      </div>
+      <div id="d-info"></div>
+    </div>
+
+    <div class="section-head">
+      <h3>Verdiği Referanslar<span class="n" id="ref-count">0</span></h3>
+      <button class="btn-gold" onclick="openReferenceForm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Referans</button>
+    </div>
+    <div id="refs"></div>
+  </section>
+</div>
+
+<!-- ===== Customer form ===== -->
+<div class="overlay" id="m-cust">
+  <div class="modal">
+    <h2 id="cust-title">Yeni Müşteri</h2>
+    <p class="msg">Referansları veren kişinin bilgileri.</p>
+    <div class="field"><label>Ad Soyad <span class="req">*</span></label><input id="c-name" placeholder="Örn. Ahmet Yılmaz"></div>
+    <div class="field"><label>Telefon <span class="req">*</span></label><input id="c-phone" type="tel" placeholder="0532 000 00 00"></div>
+    <div class="field"><label>Meslek</label><input id="c-job" placeholder="opsiyonel"></div>
+    <div class="field"><label>Adres</label><textarea id="c-addr" placeholder="Örn: Atatürk Mah. / Çankaya / Ankara"></textarea><span style="font-size:.72rem;color:var(--muted)">İpucu: İlçeyi eğik çizgiyle ayırırsan (…/İlçe/İl) istatistikte doğru gruplanır.</span></div>
+    <div class="field"><label>Bilgi Notu</label><textarea id="c-note" placeholder="opsiyonel"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveCustomer()">Kaydet</button>
+      <button class="btn-ghost" onclick="closeModal('m-cust')">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Reference form ===== -->
+<div class="overlay" id="m-ref">
+  <div class="modal">
+    <h2 id="ref-title">Yeni Referans</h2>
+    <p class="msg">Müşterinin verdiği referans kişisi.</p>
+    <div class="field"><label>Ad Soyad <span class="req">*</span></label><input id="r-name" placeholder="Referansın adı"></div>
+    <div class="field"><label>Telefon</label><input id="r-phone" type="tel" placeholder="opsiyonel"></div>
+    <div class="row2">
+      <div class="field"><label>Meslek</label><input id="r-job" placeholder="opsiyonel"></div>
+      <div class="field"><label>Adres</label><input id="r-addr" placeholder="opsiyonel"></div>
+    </div>
+    <div class="field"><label>Not</label><input id="r-note" placeholder="opsiyonel"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveReference()">Kaydet</button>
+      <button class="btn-ghost" onclick="closeModal('m-ref')">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Settings (Backup + PIN) ===== -->
+<div class="overlay" id="m-settings">
+  <div class="modal">
+    <h2>Ayarlar</h2>
+    <p class="msg">Yedekleme ve güvenlik ayarları.</p>
+
+    <div class="settings-section">
+      <div class="drawer-head" onclick="toggleSettingsDrawer(this)">
+        <h3 style="margin:0">💾 Yedekleme</h3>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="drawer-body" hidden>
+        <p class="settings-desc" style="margin-top:10px">Tüm müşteri ve referans verilerini bir dosyaya indir. Cihaz değiştirdiğinde, tarayıcı verisi silindiğinde ya da bir sorun yaşadığında bu dosyayla geri yükleyebilirsin.</p>
+        <button class="btn-primary" style="width:100%" onclick="exportBackup()">⬇️ Yedek İndir (.json)</button>
+        <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="$('import-file').click()">⬆️ Yedekten Geri Yükle</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden onchange="importBackupFile(this.files[0])">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="drawer-head" onclick="toggleSettingsDrawer(this)">
+        <h3 style="margin:0">📊 Dışa Aktar (Excel / Word)</h3>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="drawer-body" hidden>
+        <p class="settings-desc" style="margin-top:10px">Kayıtlarını okunabilir bir tablo olarak indir. Excel'de düzenleyebilir, Word'de yazdırabilir ya da başkasıyla paylaşabilirsin.</p>
+        <button class="btn-ghost" style="width:100%" onclick="exportExcel()">📗 Excel olarak indir (.xls)</button>
+        <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="exportWord()">📘 Word olarak indir (.doc)</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="drawer-head" onclick="toggleTrashDrawer()">
+        <h3 style="margin:0">🗑️ Çöp Kutusu <span id="trash-count-badge" class="drawer-badge" hidden></span></h3>
+        <svg id="trash-chevron" class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div id="trash-drawer" hidden>
+        <p class="settings-desc" style="margin-top:10px">Silinen kayıtlar burada 15 gün saklanır, sonra otomatik silinir. İstediğini geri getirebilir ya da kalıcı olarak silebilirsin.</p>
+        <div id="trash-body"></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="drawer-head" onclick="toggleSettingsDrawer(this)">
+        <h3 style="margin:0">🔒 PIN Kilidi</h3>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="drawer-body" hidden>
+        <div id="pin-settings-body" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:6px"><button class="btn-ghost" style="flex:1" onclick="closeModal('m-settings')">Kapat</button></div>
+  </div>
+</div>
+
+<!-- ===== Zorunlu not (arandı / sonra ara) ===== -->
+<div class="overlay" id="m-note">
+  <div class="modal">
+    <h2 id="note-title">Görüşme Notu</h2>
+    <p class="msg" id="note-msg">Bu görüşmeyle ilgili kısa bir açıklama yaz. Bu alan zorunludur.</p>
+    <div class="field"><label>Açıklama <span class="req">*</span></label><textarea id="note-text" placeholder="Örn: Meşguldü, yarın tekrar aranacak / İlgilenmiyor / Fiyat bilgisi istedi..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="confirmNote()">Kaydet</button>
+      <button class="btn-ghost" onclick="cancelNote()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sonra Ara — Hatırlatma tarihi ===== -->
+<div class="overlay" id="m-remind">
+  <div class="modal">
+    <h2>Sonra Ara — Hatırlatma</h2>
+    <p class="msg">Bu referans için ne zaman hatırlatayım?</p>
+    <div class="field"><label>Tarih</label><input type="date" id="remind-date"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="confirmRemind()">Kaydet</button>
+      <button class="btn-ghost" onclick="closeModal('m-remind')">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PIN kilit ekranı ===== -->
+<div class="pin-lock" id="pin-lock" hidden>
+  <div class="pin-lock-card">
+    <div class="pin-lock-icon">🔒</div>
+    <div class="pin-lock-title">Panel Kilitli</div>
+    <div class="pin-lock-sub">Devam etmek için 4 haneli PIN'ini gir</div>
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pin-input" class="pin-lock-input" autocomplete="off" placeholder="••••">
+    <div class="pin-lock-error" id="pin-lock-error"></div>
+    <button class="btn-primary" style="width:100%;max-width:280px" onclick="tryUnlock()">Kilidi Aç</button>
+    <button class="pin-forgot-link" onclick="forgotPin()">PIN'imi unuttum</button>
+  </div>
+</div>
+
+<!-- ===== Confirm ===== -->
+<div class="overlay" id="m-confirm">
+  <div class="modal">
+    <h2 id="confirm-title">Sil</h2>
+    <p class="msg" id="confirm-msg"></p>
+    <div class="modal-actions">
+      <button class="btn-danger" id="confirm-yes">Evet, sil</button>
+      <button class="btn-ghost" onclick="closeModal('m-confirm')">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Achievements ===== -->
+<div class="overlay" id="m-ach">
+  <div class="modal">
+    <h2>Başarımlar</h2>
+    <p class="msg" id="ach-summary"></p>
+    <div id="ach-list"></div>
+    <div class="modal-actions" style="margin-top:14px"><button class="btn-ghost" style="flex:1" onclick="closeModal('m-ach')">Kapat</button></div>
+  </div>
+</div>
+
+<!-- ===== Celebrate ===== -->
+<div class="overlay" id="celebrate">
+  <div class="modal">
+    <div style="font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-deep);margin-bottom:4px">🏆 Başarım Açıldı</div>
+    <div class="cel-ic" id="cel-ic">🎉</div>
+    <div class="cel-t" id="cel-t"></div>
+    <div class="cel-m" id="cel-m"></div>
+    <button class="btn-gold" style="width:100%" onclick="closeModal('celebrate')">Devam et 💪</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Data ================= */
+const CK='customers_v2', AK='ach_seen_v2', PINKEY='panel_pin_v1', THEMEKEY='panel_theme_v1', TRASHKEY='panel_trash_v1', ASTATKEY='panel_astat_v1';
+let customers=[], achSeen=[], curId=null, editRefId=null, confirmFn=null, returnView='list';
+let oracleThinking=false, oracleTimers=[];
+let dataLoaded=false;
+let remindTarget=null;
+let panelUnlocked=false;
+let trash=[];
+let noteTarget=null;
+let aStat={oracleUsed:0,backupDone:false,usedDark:false,exportCount:0};
+
+/* Steam tarzı başarımlar: sadece adet değil, çeşitli eylemlere dayalı ve ulaşılabilir.
+   Her başarımın check(stats) fonksiyonu 0..1 arası ilerleme döndürür (1 = açıldı). */
+const ACH=[
+  {id:'first_customer', ic:'🌱', t:'İlk Adım',           m:'İlk müşterini ekledin. Hoş geldin!',
+    check:s=>s.customers>=1?1:0, goal:1, cur:s=>Math.min(s.customers,1)},
+  {id:'first_ref', ic:'🤝', t:'İlk Referans',           m:'İlk referansını aldın. İşler kızışıyor!',
+    check:s=>s.refs>=1?1:0, goal:1, cur:s=>Math.min(s.refs,1)},
+  {id:'first_call', ic:'📞', t:'İlk Telefon',            m:'İlk kez bir referansı "Arandı" olarak işaretledin.',
+    check:s=>s.doneCount>=1?1:0, goal:1, cur:s=>Math.min(s.doneCount,1)},
+  {id:'ten_refs', ic:'📇', t:'Ağ Kuruluyor',            m:'Toplam 10 referansa ulaştın.',
+    check:s=>s.refs>=10?1:s.refs/10, goal:10, cur:s=>Math.min(s.refs,10)},
+  {id:'oracle_first', ic:'🔮', t:'Kahine Danıştın',      m:'Müşteri Kahini\'ni ilk kez çalıştırdın.',
+    check:s=>s.oracleUsed>=1?1:0, goal:1, cur:s=>Math.min(s.oracleUsed,1)},
+  {id:'oracle_10', ic:'🧙', t:'Kahinin Müdavimi',        m:'Kahini 10 kez çalıştırdın. Kader senden soruluyor.',
+    check:s=>s.oracleUsed>=10?1:s.oracleUsed/10, goal:10, cur:s=>Math.min(s.oracleUsed,10)},
+  {id:'five_calls', ic:'☎️', t:'Telefoncu',              m:'5 referansı aradın.',
+    check:s=>s.doneCount>=5?1:s.doneCount/5, goal:5, cur:s=>Math.min(s.doneCount,5)},
+  {id:'closer_25', ic:'✅', t:'İşbitirici',              m:'25 referansı aradın. Sen bu işi biliyorsun.',
+    check:s=>s.doneCount>=25?1:s.doneCount/25, goal:25, cur:s=>Math.min(s.doneCount,25)},
+  {id:'note_taker', ic:'📝', t:'Titiz Çalışan',          m:'10 görüşme notu yazdın. Kayıt tutmak önemli.',
+    check:s=>s.logCount>=10?1:s.logCount/10, goal:10, cur:s=>Math.min(s.logCount,10)},
+  {id:'clean_slate', ic:'🎯', t:'Sıfır Bekleyen',        m:'Bir ara tüm referansları ara: bekleyen "Aranacak" kalmasın (en az 3 referansla).',
+    check:s=>(s.refs>=3&&s.waitCount===0)?1:0, goal:1, cur:s=>(s.refs>=3&&s.waitCount===0)?1:0},
+  {id:'busy_bee', ic:'🐝', t:'Yoğun Gün',                m:'Bir günde 5 referans ekle.',
+    check:s=>s.maxRefsInDay>=5?1:s.maxRefsInDay/5, goal:5, cur:s=>Math.min(s.maxRefsInDay,5)},
+  {id:'ten_customers', ic:'👥', t:'Müşteri Portföyü',    m:'10 farklı müşteri kaydettin.',
+    check:s=>s.customers>=10?1:s.customers/10, goal:10, cur:s=>Math.min(s.customers,10)},
+  {id:'connector', ic:'🌐', t:'Bağlantı Ustası',         m:'Tek bir müşteriden 5 referans al.',
+    check:s=>s.maxRefsFromOne>=5?1:s.maxRefsFromOne/5, goal:5, cur:s=>Math.min(s.maxRefsFromOne,5)},
+  {id:'organized', ic:'🗂️', t:'Düzenli',                m:'En az 5 referansa adres bilgisi gir.',
+    check:s=>s.withAddr>=5?1:s.withAddr/5, goal:5, cur:s=>Math.min(s.withAddr,5)},
+  {id:'night_owl', ic:'🌙', t:'Gece Kuşu',               m:'Gece modunu bir kez aç.',
+    check:s=>s.usedDark?1:0, goal:1, cur:s=>s.usedDark?1:0},
+  {id:'backup_hero', ic:'💾', t:'Tedbirli',              m:'İlk yedeğini indir. Verini korumak akıllıca.',
+    check:s=>s.backupDone?1:0, goal:1, cur:s=>s.backupDone?1:0},
+  {id:'half_called', ic:'📈', t:'Yarı Yolda',            m:'Referanslarının en az yarısını ara (en az 6 referansla).',
+    check:s=>(s.refs>=6&&s.doneCount>=Math.ceil(s.refs/2))?1:0, goal:1, cur:s=>(s.refs>=6&&s.doneCount>=Math.ceil(s.refs/2))?1:0},
+  {id:'fifty_refs', ic:'🏅', t:'Elli Kulübü',           m:'Toplam 50 referansa ulaş.',
+    check:s=>s.refs>=50?1:s.refs/50, goal:50, cur:s=>Math.min(s.refs,50)},
+  {id:'hundred_refs', ic:'🏆', t:'Yüzler Kulübü',        m:'Toplam 100 referansa ulaş. Efsane!',
+    check:s=>s.refs>=100?1:s.refs/100, goal:100, cur:s=>Math.min(s.refs,100)},
+
+  // --- Çeşitlilik ---
+  {id:'job_variety', ic:'🎭', t:'Rengarenk', m:'5 farklı meslekten referans topla.',
+    check:s=>s.jobKinds>=5?1:s.jobKinds/5, goal:5, cur:s=>Math.min(s.jobKinds,5)},
+  {id:'job_variety_10', ic:'🌈', t:'Her Telden', m:'10 farklı meslekten referans topla.',
+    check:s=>s.jobKinds>=10?1:s.jobKinds/10, goal:10, cur:s=>Math.min(s.jobKinds,10)},
+  {id:'district_3', ic:'🗺️', t:'Mahalleli', m:'3 farklı ilçeden referans topla.',
+    check:s=>s.districtKinds>=3?1:s.districtKinds/3, goal:3, cur:s=>Math.min(s.districtKinds,3)},
+  {id:'district_7', ic:'🧭', t:'Şehir Turu', m:'7 farklı ilçeden referans topla.',
+    check:s=>s.districtKinds>=7?1:s.districtKinds/7, goal:7, cur:s=>Math.min(s.districtKinds,7)},
+
+  // --- Veri kalitesi ---
+  {id:'phone_10', ic:'📱', t:'Numaralar Tamam', m:'Telefon numarası olan 10 referans gir.',
+    check:s=>s.withPhone>=10?1:s.withPhone/10, goal:10, cur:s=>Math.min(s.withPhone,10)},
+  {id:'detailed_5', ic:'🧾', t:'Detaycı', m:'Meslek bilgisi olan 5 referans gir.',
+    check:s=>s.withJob>=5?1:s.withJob/5, goal:5, cur:s=>Math.min(s.withJob,5)},
+  {id:'noted_10', ic:'✍️', t:'Kalem Oynatan', m:'Not bilgisi olan 10 referans gir.',
+    check:s=>s.withNote>=10?1:s.withNote/10, goal:10, cur:s=>Math.min(s.withNote,10)},
+
+  // --- Takip / süreklilik ---
+  {id:'log_25', ic:'📚', t:'Arşivci', m:'Toplam 25 görüşme notu yaz.',
+    check:s=>s.logCount>=25?1:s.logCount/25, goal:25, cur:s=>Math.min(s.logCount,25)},
+  {id:'log_50', ic:'🗄️', t:'Kayıt Kralı', m:'Toplam 50 görüşme notu yaz.',
+    check:s=>s.logCount>=50?1:s.logCount/50, goal:50, cur:s=>Math.min(s.logCount,50)},
+  {id:'active_5days', ic:'📅', t:'Düzenli Çalışan', m:'5 farklı günde kayıt gir.',
+    check:s=>s.activeDayCount>=5?1:s.activeDayCount/5, goal:5, cur:s=>Math.min(s.activeDayCount,5)},
+  {id:'active_15days', ic:'🗓️', t:'İstikrar Abidesi', m:'15 farklı günde kayıt gir.',
+    check:s=>s.activeDayCount>=15?1:s.activeDayCount/15, goal:15, cur:s=>Math.min(s.activeDayCount,15)},
+
+  // --- Arama performansı ---
+  {id:'done_50', ic:'📞', t:'Telefon Canavarı', m:'50 referansı ara.',
+    check:s=>s.doneCount>=50?1:s.doneCount/50, goal:50, cur:s=>Math.min(s.doneCount,50)},
+  {id:'done_100', ic:'🎖️', t:'Görüşme Ustası', m:'100 referansı ara.',
+    check:s=>s.doneCount>=100?1:s.doneCount/100, goal:100, cur:s=>Math.min(s.doneCount,100)},
+  {id:'planner_5', ic:'⏰', t:'Planlı Kişi', m:'5 referansa "Sonra ara" hatırlatması kur.',
+    check:s=>s.laterCount>=5?1:s.laterCount/5, goal:5, cur:s=>Math.min(s.laterCount,5)},
+
+  // --- Kahin ---
+  {id:'oracle_25', ic:'🌟', t:'Kahinin Dostu', m:'Kahini 25 kez çalıştır.',
+    check:s=>s.oracleUsed>=25?1:s.oracleUsed/25, goal:25, cur:s=>Math.min(s.oracleUsed,25)},
+  {id:'oracle_50', ic:'💫', t:'Kader Ustası', m:'Kahini 50 kez çalıştır.',
+    check:s=>s.oracleUsed>=50?1:s.oracleUsed/50, goal:50, cur:s=>Math.min(s.oracleUsed,50)},
+
+  // --- Portföy büyüklüğü ---
+  {id:'customers_25', ic:'🏢', t:'Kalabalık Portföy', m:'25 farklı müşteri kaydet.',
+    check:s=>s.customers>=25?1:s.customers/25, goal:25, cur:s=>Math.min(s.customers,25)},
+  {id:'customers_50', ic:'🏙️', t:'Müşteri İmparatoru', m:'50 farklı müşteri kaydet.',
+    check:s=>s.customers>=50?1:s.customers/50, goal:50, cur:s=>Math.min(s.customers,50)},
+  {id:'super_connector', ic:'🕸️', t:'Süper Bağlantı', m:'Tek bir müşteriden 10 referans al.',
+    check:s=>s.maxRefsFromOne>=10?1:s.maxRefsFromOne/10, goal:10, cur:s=>Math.min(s.maxRefsFromOne,10)},
+
+  // --- Güç kullanıcı ---
+  {id:'export_hero', ic:'📤', t:'Dışa Aktarıcı', m:'Kayıtlarını Excel veya Word olarak bir kez dışa aktar.',
+    check:s=>s.exportCount>=1?1:0, goal:1, cur:s=>Math.min(s.exportCount,1)},
+  {id:'marathon_day', ic:'🔥', t:'Maraton Günü', m:'Bir günde 10 referans ekle.',
+    check:s=>s.maxRefsInDay>=10?1:s.maxRefsInDay/10, goal:10, cur:s=>Math.min(s.maxRefsInDay,10)},
+  {id:'organized_pro', ic:'🗂️', t:'Arşiv Uzmanı', m:'Adres bilgisi olan 15 referans gir.',
+    check:s=>s.withAddr>=15?1:s.withAddr/15, goal:15, cur:s=>Math.min(s.withAddr,15)},
+];
+
+const $=id=>document.getElementById(id);
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
+function telHref(p){return 'tel:'+(p||'').replace(/[^0-9+]/g,'')}
+function initials(n){return (n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('tr')}
+function totalRefs(){return customers.reduce((s,c)=>s+(c.refs?c.refs.length:0),0)}
+function cust(id){return customers.find(c=>c.id===id)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+/* ================= Storage =================
+   localStorage kullanıyoruz: her tarayıcıda kalıcı, internet gerektirmez,
+   GitHub Pages dahil her yerde çalışır. */
+function loadAll(){
+  try{const r=localStorage.getItem(CK);customers=r?JSON.parse(r):[]}catch(e){customers=[]}
+  try{const r=localStorage.getItem(AK);achSeen=r?JSON.parse(r):[]}catch(e){achSeen=[]}
+  try{const r=localStorage.getItem(TRASHKEY);trash=r?JSON.parse(r):[]}catch(e){trash=[]}
+  try{const r=localStorage.getItem(ASTATKEY);if(r)aStat=Object.assign(aStat,JSON.parse(r))}catch(e){}
+  dataLoaded=true;
+  purgeExpiredTrash(); // 15 günü dolan çöp kayıtlarını temizle
+  $('add-cust-btn').disabled=false;
+  checkAchievements(false); // backfill silently on load
+  renderList();
+}
+// Çöp kutusu saklama süresi: 15 gün
+const TRASH_TTL_DAYS=15;
+function trashDaysLeft(t){
+  const ageMs=Date.now()-(t.deletedAt||0);
+  const left=TRASH_TTL_DAYS-Math.floor(ageMs/86400000);
+  return left;
+}
+function purgeExpiredTrash(){
+  const before=trash.length;
+  trash=trash.filter(t=>trashDaysLeft(t)>0);
+  if(trash.length!==before)saveTrash();
+}
+// Guarded: never write before the initial load finished, or an early tap could overwrite saved data.
+function saveCustomers(){
+  if(!dataLoaded)return;
+  try{localStorage.setItem(CK,JSON.stringify(customers))}catch(e){toast('Kaydedilemedi, cihaz belleği dolu olabilir')}
+}
+function saveAch(){
+  if(!dataLoaded)return;
+  try{localStorage.setItem(AK,JSON.stringify(achSeen))}catch(e){}
+}
+function saveTrash(){
+  if(!dataLoaded)return;
+  try{localStorage.setItem(TRASHKEY,JSON.stringify(trash))}catch(e){}
+}
+function saveAStat(){
+  if(!dataLoaded)return;
+  try{localStorage.setItem(ASTATKEY,JSON.stringify(aStat))}catch(e){}
+}
+
+/* ================= Navigation ================= */
+function hideAllViews(){
+  // Kahin çalışırken başka sekmeye geçilirse zamanlayıcıları durdur
+  if(typeof oracleTimers!=='undefined'){oracleTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});oracleTimers=[];oracleThinking=false;}
+  $('view-detail').hidden=true;$('view-calendar').hidden=true;$('view-list').hidden=true;$('view-stats').hidden=true;$('view-oracle').hidden=true;
+}
+function setTab(which){
+  $('tab-btn-list').classList.toggle('active',which==='list');
+  $('tab-btn-cal').classList.toggle('active',which==='cal');
+  $('tab-btn-stats').classList.toggle('active',which==='stats');
+  $('tab-btn-oracle').classList.toggle('active',which==='oracle');
+}
+function showList(){
+  hideAllViews();$('view-list').hidden=false;
+  $('tabbar').hidden=false;setTab('list');
+  curId=null;renderList();window.scrollTo(0,0);
+}
+function showCalendarView(){
+  hideAllViews();$('view-calendar').hidden=false;
+  $('tabbar').hidden=false;setTab('cal');
+  const today=new Date();
+  if(calYear===undefined){calYear=today.getFullYear();calMonth=today.getMonth();calSelected=fmtDate(today)}
+  renderCalendar();
+  window.scrollTo(0,0);
+}
+function showStatsView(){
+  hideAllViews();$('view-stats').hidden=false;
+  $('tabbar').hidden=false;setTab('stats');
+  renderStats();window.scrollTo(0,0);
+}
+function showOracleView(){
+  hideAllViews();$('view-oracle').hidden=false;
+  $('tabbar').hidden=false;setTab('oracle');
+  resetOracle();window.scrollTo(0,0);
+}
+function goBackFromDetail(){
+  if(returnView==='cal')showCalendarView();
+  else if(returnView==='stats')showStatsView();
+  else if(returnView==='oracle')showOracleView();
+  else showList();
+}
+
+/* ================= List view ================= */
+function computeAchStats(){
+  const refsAll=[];
+  let withAddr=0,withPhone=0,withJob=0,withNote=0,doneCount=0,waitCount=0,laterCount=0,logCount=0,maxRefsFromOne=0;
+  const dayCount={},jobs=new Set(),districts=new Set(),activeDays=new Set();
+  customers.forEach(c=>{
+    const rc=(c.refs||[]).length;
+    if(rc>maxRefsFromOne)maxRefsFromOne=rc;
+    (c.refs||[]).forEach(r=>{
+      refsAll.push(r);
+      if(r.addr&&r.addr.trim()){withAddr++;districts.add(extractDistrict(r.addr))}
+      if(r.phone&&r.phone.trim())withPhone++;
+      if(r.job&&r.job.trim()){withJob++;jobs.add(titleTr(r.job.trim()))}
+      if(r.note&&r.note.trim())withNote++;
+      const st=r.status||'wait';
+      if(st==='done')doneCount++;
+      if(st==='wait')waitCount++;
+      if(st==='later')laterCount++;
+      if(r.log)logCount+=r.log.length;
+      const d=fmtDate(new Date(r.created||c.created||Date.now()));
+      dayCount[d]=(dayCount[d]||0)+1;
+      activeDays.add(d);
+    });
+  });
+  customers.forEach(c=>{const d=fmtDate(new Date(c.created||Date.now()));activeDays.add(d)});
+  const maxRefsInDay=Object.values(dayCount).reduce((a,b)=>Math.max(a,b),0);
+  return {
+    customers:customers.length, refs:refsAll.length,
+    withAddr, withPhone, withJob, withNote, doneCount, waitCount, laterCount, logCount,
+    maxRefsFromOne, maxRefsInDay,
+    jobKinds:jobs.size, districtKinds:districts.size, activeDayCount:activeDays.size,
+    oracleUsed:aStat.oracleUsed||0, backupDone:!!aStat.backupDone, usedDark:!!aStat.usedDark,
+    exportCount:aStat.exportCount||0
+  };
+}
+function achUnlocked(a,s){return a.check(s)>=1}
+function renderRank(){
+  const s=computeAchStats();
+  const unlocked=ACH.filter(a=>achUnlocked(a,s));
+  const doneN=unlocked.length, totalN=ACH.length;
+  // En son açılan rozeti göster, yoksa genel simge
+  const last=unlocked[unlocked.length-1];
+  if(last){$('rank-ic').textContent=last.ic;$('rank-name').textContent=last.t}
+  else{$('rank-ic').textContent='🏅';$('rank-name').textContent='Başarımlar'}
+  // Kapalı başlıktaki sayaç
+  $('rank-count').textContent=doneN+'/'+totalN+' başarım açıldı';
+  // İlerleme çubuğu (açık detay)
+  $('rank-bar').style.width=Math.round(doneN/totalN*100)+'%';
+  if(doneN>=totalN){
+    $('rank-sub').textContent='Tüm başarımları açtın! 🏆';
+  }else{
+    const locked=ACH.filter(a=>!achUnlocked(a,s)).map(a=>({a,p:a.check(s)})).sort((x,y)=>y.p-x.p);
+    const near=locked[0];
+    $('rank-sub').textContent=near?'Sıradaki: '+near.a.t:'';
+  }
+}
+function toggleRankDrawer(){
+  const drawer=$('rank-drawer'),chev=$('rank-chevron');
+  const willOpen=drawer.hidden;
+  drawer.hidden=!willOpen;
+  if(chev)chev.classList.toggle('open',willOpen);
+}
+function renderList(){
+  renderRank();
+  renderReminderBanner();
+  $('stat-cust').textContent=customers.length;
+  $('stat-ref').textContent=totalRefs();
+  const q=$('search').value.trim().toLocaleLowerCase('tr');
+  const list=customers.filter(c=>!q||[c.name,c.phone,c.job,c.addr,c.note].join(' ').toLocaleLowerCase('tr').includes(q));
+  const box=$('customers');
+  if(!dataLoaded){box.innerHTML=`<div class="empty-sm">Yükleniyor...</div>`;return}
+  if(!customers.length){
+    box.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><h3>Henüz müşteri yok</h3><p>İlk müşterini ekle, sonra verdiği referansları gir.</p></div>`;return;
+  }
+  if(!list.length){box.innerHTML=`<div class="empty"><h3>Sonuç yok</h3><p>"${esc($('search').value)}" ile eşleşen müşteri bulunamadı.</p></div>`;return;}
+  box.innerHTML=list.map(c=>{
+    const cnt=c.refs?c.refs.length:0;
+    return `<div class="cust" onclick="showDetail('${c.id}','list')">
+      <div class="avatar">${esc(initials(c.name))}</div>
+      <div class="cust-mid">
+        <div class="cust-name">${esc(c.name)}</div>
+        <div class="cust-meta">${esc(c.phone||'')}${c.job?' · '+esc(c.job):''}</div>
+      </div>
+      <div class="cust-count"><b>${cnt}</b><span>referans</span></div>
+    </div>`;
+  }).join('');
+}
+$('search').oninput=renderList;
+
+/* ================= Calendar ================= */
+let calYear,calMonth,calSelected;
+function pad2(n){return String(n).padStart(2,'0')}
+function fmtDate(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function dateLabel(dateStr){
+  const [y,m,d]=dateStr.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+}
+function customersOnDate(dateStr){return customers.filter(c=>fmtDate(new Date(c.created))===dateStr)}
+function calShift(delta){
+  calMonth+=delta;
+  if(calMonth<0){calMonth=11;calYear--}
+  if(calMonth>11){calMonth=0;calYear++}
+  renderCalendar();
+}
+function calJumpToDate(value){
+  if(!value)return;
+  const [y,m]=value.split('-').map(Number);
+  calYear=y;calMonth=m-1;calSelected=value;
+  renderCalendar();
+}
+function calSelectDate(dateStr){calSelected=dateStr;renderCalendar()}
+function renderCalendar(){
+  const monthNames=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  $('cal-month-label').textContent=monthNames[calMonth]+' '+calYear;
+  const first=new Date(calYear,calMonth,1);
+  const startIdx=(first.getDay()+6)%7; // Monday-first
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrevMonth=new Date(calYear,calMonth,0).getDate();
+  const todayStr=fmtDate(new Date());
+  const cells=[];
+  for(let i=0;i<startIdx;i++)cells.push({dayNum:daysInPrevMonth-startIdx+1+i,other:true});
+  for(let d=1;d<=daysInMonth;d++)cells.push({dayNum:d,other:false,dateStr:calYear+'-'+pad2(calMonth+1)+'-'+pad2(d)});
+  let trail=1;
+  while(cells.length%7!==0)cells.push({dayNum:trail++,other:true});
+  $('cal-grid').innerHTML=cells.map(c=>{
+    if(c.other)return `<div class="cal-day other-month">${c.dayNum}</div>`;
+    const has=customersOnDate(c.dateStr).length>0;
+    const cls=['cal-day'];
+    if(c.dateStr===todayStr)cls.push('today');
+    if(c.dateStr===calSelected)cls.push('selected');
+    return `<div class="${cls.join(' ')}" onclick="calSelectDate('${c.dateStr}')">${c.dayNum}${has?'<div class="dot"></div>':''}</div>`;
+  }).join('');
+  $('cal-jump').value=calSelected||'';
+  renderCalDayList();
+}
+function renderCalDayList(){
+  const list=calSelected?customersOnDate(calSelected):[];
+  $('cal-day-title').textContent=calSelected?dateLabel(calSelected):'Bir tarih seç';
+  $('cal-day-count').textContent=list.length;
+  const box=$('cal-day-list');
+  if(!list.length){box.innerHTML=`<div class="empty-sm">Bu tarihte kaydedilmiş müşteri yok.</div>`;return}
+  box.innerHTML=list.map(c=>{
+    const cnt=c.refs?c.refs.length:0;
+    return `<div class="cust" onclick="showDetail('${c.id}','cal')">
+      <div class="avatar">${esc(initials(c.name))}</div>
+      <div class="cust-mid">
+        <div class="cust-name">${esc(c.name)}</div>
+        <div class="cust-meta">${esc(c.phone||'')}${c.job?' · '+esc(c.job):''}</div>
+      </div>
+      <div class="cust-count"><b>${cnt}</b><span>referans</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= Statistics ================= */
+let statPeriod='week';
+
+// Her referansı, ait olduğu müşteriyle birlikte düz bir listede toplar.
+// Referansın kendi bilgisi yoksa (adres/meslek) müşteriden miras alır.
+function allReferences(){
+  const out=[];
+  customers.forEach(c=>{
+    (c.refs||[]).forEach(r=>{
+      out.push({
+        created:r.created||c.created||Date.now(),
+        addr:(r.addr&&r.addr.trim())?r.addr:(c.addr||''),
+        job:(r.job&&r.job.trim())?r.job:(c.job||'')
+      });
+    });
+  });
+  return out;
+}
+
+// Adres metninden ilçe adını tahmin etmeye çalışır.
+// Türkiye adreslerinde ilçe genelde "... / İlçe / İl" ya da "Mah. ... İlçe İl" biçiminde yazılır.
+// Basit ve öngörülebilir olsun diye: "/" ile ayrılmışsa sondan bir önceki parçayı,
+// yoksa virgülle ayrılmış son anlamlı parçayı ilçe kabul eder.
+function extractDistrict(addr){
+  if(!addr||!addr.trim())return 'Belirtilmemiş';
+  let s=addr.trim().replace(/\s+/g,' ');
+  // "/" ayracı varsa
+  if(s.includes('/')){
+    const parts=s.split('/').map(x=>x.trim()).filter(Boolean);
+    if(parts.length>=2)return titleTr(parts[parts.length-2]);
+    if(parts.length===1)return titleTr(parts[0]);
+  }
+  // virgül ayracı varsa: son parça il olabilir, sondan ikinci ilçe
+  if(s.includes(',')){
+    const parts=s.split(',').map(x=>x.trim()).filter(Boolean);
+    if(parts.length>=2)return titleTr(parts[parts.length-2]);
+    return titleTr(parts[parts.length-1]);
+  }
+  // hiç ayraç yoksa: son kelimeyi ilçe say (çoğu kişi "Mahalle İlçe" yazar)
+  const words=s.split(' ').filter(Boolean);
+  if(words.length>=2)return titleTr(words[words.length-1]);
+  return titleTr(s);
+}
+function titleTr(str){
+  return str.toLocaleLowerCase('tr').split(' ').map(w=>w?w.charAt(0).toLocaleUpperCase('tr')+w.slice(1):w).join(' ');
+}
+
+function startOfWeek(d){ // Pazartesi başlangıç
+  const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const day=(x.getDay()+6)%7;
+  x.setDate(x.getDate()-day);
+  return x;
+}
+
+function renderStats(){
+  const refs=allReferences();
+  const now=new Date();
+
+  // ---- Özet kartları ----
+  const wkStart=startOfWeek(now).getTime();
+  const moStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const thisWeek=refs.filter(r=>r.created>=wkStart).length;
+  const thisMonth=refs.filter(r=>r.created>=moStart).length;
+  $('stat-summary').innerHTML=`
+    <div class="sc"><b>${thisWeek}</b><span>Bu hafta alınan referans</span></div>
+    <div class="sc"><b>${thisMonth}</b><span>Bu ay alınan referans</span></div>
+    <div class="sc"><b>${refs.length}</b><span>Toplam referans</span></div>
+    <div class="sc"><b>${customers.length}</b><span>Toplam müşteri</span></div>`;
+
+  renderTimeChart(refs);
+  renderDistrictChart(refs);
+  renderJobChart(refs);
+}
+
+function setStatPeriod(p){
+  statPeriod=p;
+  $('pbtn-week').classList.toggle('active',p==='week');
+  $('pbtn-month').classList.toggle('active',p==='month');
+  renderTimeChart(allReferences());
+}
+
+function renderTimeChart(refs){
+  const now=new Date();
+  const buckets=[]; // {label, count}
+  if(statPeriod==='week'){
+    // Son 8 hafta
+    const thisWeekStart=startOfWeek(now);
+    for(let i=7;i>=0;i--){
+      const s=new Date(thisWeekStart);s.setDate(s.getDate()-i*7);
+      const e=new Date(s);e.setDate(e.getDate()+7);
+      const count=refs.filter(r=>r.created>=s.getTime()&&r.created<e.getTime()).length;
+      const label=i===0?'Bu hafta':(pad2(s.getDate())+'.'+pad2(s.getMonth()+1));
+      buckets.push({label,count});
+    }
+  }else{
+    // Son 6 ay
+    const mn=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    for(let i=5;i>=0;i--){
+      const s=new Date(now.getFullYear(),now.getMonth()-i,1);
+      const e=new Date(now.getFullYear(),now.getMonth()-i+1,1);
+      const count=refs.filter(r=>r.created>=s.getTime()&&r.created<e.getTime()).length;
+      buckets.push({label:mn[s.getMonth()],count});
+    }
+  }
+  const max=Math.max(1,...buckets.map(b=>b.count));
+  $('chart-time').innerHTML=buckets.map(b=>{
+    const h=b.count===0?0:Math.max(4,Math.round(b.count/max*100));
+    return `<div class="col">
+      <div class="barwrap"><div class="bar" style="height:${h}%">${b.count>0?`<span class="val">${b.count}</span>`:''}</div></div>
+      <div class="lbl">${esc(b.label)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderGroupedBars(refs,keyFn,targetId,emptyMsg){
+  const map={};
+  refs.forEach(r=>{const k=keyFn(r);map[k]=(map[k]||0)+1});
+  let entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const box=$(targetId);
+  if(!entries.length){box.innerHTML=`<div class="empty-sm">${emptyMsg}</div>`;return}
+  // En çok 8 grup göster, gerisini "Diğer" altında topla
+  if(entries.length>8){
+    const top=entries.slice(0,7);
+    const rest=entries.slice(7).reduce((s,e)=>s+e[1],0);
+    top.push(['Diğer',rest]);
+    entries=top;
+  }
+  const max=Math.max(...entries.map(e=>e[1]));
+  box.innerHTML=entries.map(([k,v])=>`
+    <div class="hbar">
+      <div class="hlbl" title="${esc(k)}">${esc(k)}</div>
+      <div class="htrack"><div class="hfill" style="width:${Math.round(v/max*100)}%"></div></div>
+      <div class="hval">${v}</div>
+    </div>`).join('');
+}
+
+function renderDistrictChart(refs){
+  renderGroupedBars(refs,r=>extractDistrict(r.addr),'chart-district','Henüz adres bilgisi olan referans yok. Müşteri veya referans adreslerine ilçe eklersen burada gruplanır.');
+}
+function renderJobChart(refs){
+  renderGroupedBars(refs,r=>(r.job&&r.job.trim())?titleTr(r.job.trim()):'Belirtilmemiş','chart-job','Henüz meslek bilgisi girilmemiş.');
+}
+
+/* ================= Müşteri Kahini (Oracle) ================= */
+// Komik düşünme cümleleri + eşleşen sevimli simgeler
+const ORACLE_PHRASES=[
+  ['🔮','Kristal küre düşünüyor…'],
+  ['📞','Telefon konseyi karar veriyor…'],
+  ['🪄','Müşteri büyüsü hazırlanıyor…'],
+  ['🐔','Tavuk seçimini yaptı…'],
+  ['🛸','Uzaya sinyal gönderiliyor…'],
+  ['🎲','Şans zarları atıldı…'],
+  ['☕','Yapay zeka kahvesini içip seçiyor…'],
+  ['🦆','Ördek konseyi toplandı…'],
+  ['🎡','Kader çarkı dönüyor…'],
+  ['📱','Birileri birazdan aranacak…'],
+  ['🌌','Evren bir müşteri belirliyor…'],
+  ['🐱','Ofis kedisi kararını verdi…'],
+  ['🍕','Pizzanın son dilimi kimi seçti?…'],
+  ['🧙','Kadim algoritmalar çalışıyor…'],
+  ['🥔','Patates kehaneti tamamladı…'],
+  ['🦖','Dinozorlar bu müşteriyi onayladı…'],
+  ['☕','Kahve telvesi bir isim gösterdi…'],
+  ['🛰️','Uydu bağlantısı kuruluyor…'],
+  ['🧚','Şans perileri çalışıyor…'],
+  ['👽','Uzaylılar tavsiyede bulundu…'],
+  ['🪙','Yazı mı tura mı? Evren karar verdi…'],
+  ['📡','Kozmik sinyaller alınıyor…'],
+  ['🪄','Sihirli değnek titreşmeye başladı…'],
+  ['📞','Bir telefon birazdan çalacak gibi hissediliyor…'],
+  ['🌟','Yıldızlar hizaya giriyor…'],
+  ['🧭','Pusula bir yön gösterdi…'],
+  ['🎯','Hedef kilitleniyor…'],
+  ['🦉','Bilge baykuş kararını fısıldadı…'],
+  ['🍀','Dört yapraklı yonca sallanıyor…'],
+  ['🐢','Kaplumbağa yavaşça ama emin seçiyor…'],
+];
+
+/* oracle durum değişkenleri en üstte tanımlı */
+
+// Kahin havuzu: durumu 'done' (arandı) OLMAYAN tüm referanslar.
+// wait (aranacak) ve later (sonra ara) dahil edilir.
+function oraclePool(){
+  const pool=[];
+  customers.forEach(c=>{
+    (c.refs||[]).forEach(r=>{
+      const st=r.status||'wait';
+      if(st!=='done')pool.push({ref:r,customer:c});
+    });
+  });
+  return pool;
+}
+
+function resetOracle(){
+  // temizle
+  oracleTimers.forEach(t=>clearTimeout(t));oracleTimers.forEach(t=>clearInterval(t));oracleTimers=[];
+  oracleThinking=false;
+  $('oracle-thinking').hidden=true;
+  $('oracle-result').hidden=true;$('oracle-result').innerHTML='';
+  $('oracle-desc').hidden=false;
+  $('oracle-btn').disabled=false;
+  $('oracle-btn-txt').textContent='🔮 Kahine Sor';
+  const pool=oraclePool();
+  if(!pool.length){
+    $('oracle-pool').textContent='';
+    $('oracle-btn').disabled=true;
+    $('oracle-desc').hidden=true;
+    $('oracle-result').hidden=false;
+    $('oracle-result').innerHTML=`<div class="oracle-empty">Kahinin seçebileceği referans yok. 🔮<br><br>Yeni referans ekle veya "Arandı" olarak işaretlediğin referansları tekrar "Aranacak" yaparsan burada belirirler.</div>`;
+  }else{
+    $('oracle-pool').textContent=pool.length+' referans kahinin havuzunda bekliyor';
+  }
+}
+
+function askOracle(){
+  if(oracleThinking)return;
+  const pool=oraclePool();
+  if(!pool.length){resetOracle();return}
+
+  oracleThinking=true;
+  aStat.oracleUsed=(aStat.oracleUsed||0)+1;saveAStat();checkAchievements(false);
+  $('oracle-btn').disabled=true;
+  $('oracle-btn-txt').textContent='Kahin çalışıyor…';
+  $('oracle-desc').hidden=true;
+  $('oracle-result').hidden=true;$('oracle-result').innerHTML='';
+  $('oracle-thinking').hidden=false;
+
+  // Karışık sırada cümleler göster
+  const order=shuffle(ORACLE_PHRASES.slice());
+  let idx=0;
+  const showPhrase=()=>{
+    const [ic,txt]=order[idx%order.length];
+    const iconEl=$('oracle-icon'),phraseEl=$('oracle-phrase');
+    iconEl.textContent=ic;
+    phraseEl.textContent=txt;
+    // yeniden animasyon tetikle
+    phraseEl.style.animation='none';phraseEl.offsetHeight;phraseEl.style.animation='';
+    idx++;
+  };
+  showPhrase();
+  const iv=setInterval(showPhrase,2000); // her 2 sn yeni cümle (rahat okunur)
+  oracleTimers.push(iv);
+
+  // 5 saniye sonra sonucu göster
+  const to=setTimeout(()=>{
+    clearInterval(iv);
+    oracleThinking=false;
+    // Havuzu tekrar al (bu sırada değişmiş olabilir), ağırlıklı seç
+    const freshPool=oraclePool();
+    if(!freshPool.length){resetOracle();return}
+    const pick=weightedPick(freshPool);
+    revealOracle(pick);
+  },5000);
+  oracleTimers.push(to);
+}
+
+// "Aranacak" (wait) referanslara yüksek, "Sonra ara" (later) referanslara düşük ağırlık ver.
+// Böylece "sonra ara" olanlar havuzda kalır ama seçimde arkaya düşer.
+function weightedPick(pool){
+  const weightOf=p=>((p.ref.status||'wait')==='later'?1:5); // wait 5 kat daha olası
+  const total=pool.reduce((s,p)=>s+weightOf(p),0);
+  let rnd=Math.random()*total;
+  for(const p of pool){
+    rnd-=weightOf(p);
+    if(rnd<=0)return p;
+  }
+  return pool[pool.length-1];
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+let lastOraclePick=null;
+function revealOracle(pick){
+  lastOraclePick=pick;
+  const r=pick.ref,c=pick.customer;
+  const st=r.status||'wait';
+  $('oracle-thinking').hidden=true;
+  $('oracle-btn').disabled=false;
+  $('oracle-btn-txt').textContent='🔮 Tekrar Sor';
+
+  let meta='';
+  if(r.job)meta+=`<div class="ml"><b>Meslek</b><span>${esc(r.job)}</span></div>`;
+  if(r.addr)meta+=`<div class="ml"><b>Adres</b><span>${esc(r.addr)}</span></div>`;
+  if(r.note)meta+=`<div class="ml"><b>Not</b><span>${esc(r.note)}</span></div>`;
+  const stTag=statusTag(st,r.remindAt);
+
+  // Arama geçmişi (loglar) — çekmece, varsayılan kapalı
+  let logHtml='';
+  if(r.log&&r.log.length){
+    logHtml=`<div class="oracle-log">
+      <div class="oracle-log-h drawer-head" onclick="toggleOracleLog(this)">
+        <span>📋 Arama Geçmişi (${r.log.length})</span>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="oracle-log-body" hidden>${
+        r.log.slice().reverse().map(l=>`<div class="oracle-log-item"><span>${l.status==='done'?'✅':'🕒'}</span><div><b>${l.status==='done'?'Arandı':'Sonra ara'}${l.remindAt?' · '+dateLabelShort(l.remindAt):''}</b> <span class="ol-date">${logDate(l.at)}</span><br>${esc(l.note)}</div></div>`).join('')
+      }</div>
+    </div>`;
+  }
+
+  const phoneBtn=r.phone
+    ? `<a class="oracle-phone-btn" href="${telHref(r.phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${esc(r.phone)} — Ara</a>`
+    : `<div class="oracle-meta" style="text-align:center;margin:12px 0;color:#6b5b8a">Telefon kayıtlı değil</div>`;
+
+  const box=$('oracle-result');
+  box.hidden=false;
+  box.innerHTML=`
+    <div class="oracle-card">
+      <div class="crown">👑</div>
+      <div class="pick-lbl">Kahin seni buna yönlendirdi</div>
+      <div class="oracle-rname">${esc(r.name)} ${stTag}</div>
+      ${phoneBtn}
+      <div class="oracle-meta">${meta||'<div style="text-align:center;color:#6b5b8a">Ek bilgi yok</div>'}</div>
+      ${logHtml}
+      <div class="call-status" style="justify-content:center;margin-top:14px">
+        <button class="cs-btn ${st==='later'?'active-later':''}" onclick="oracleStatusChange('later')">🕒 Sonra ara</button>
+        <button class="cs-btn ${st==='done'?'active-done':''}" onclick="oracleStatusChange('done')">✅ Arandı</button>
+      </div>
+      <div class="oracle-from">Bu referansı veren müşteri: <b>${esc(c.name)}</b>${c.phone?' · '+esc(c.phone):''}</div>
+      <button class="oracle-gobtn" onclick="oracleGoToCustomer('${c.id}')">Bu müşterinin kartını aç →</button>
+    </div>`;
+  $('oracle-pool').textContent=oraclePool().length+' referans kahinin havuzunda bekliyor';
+}
+
+// Kahin kartından arama durumu değiştir
+function oracleStatusChange(status){
+  if(!lastOraclePick)return;
+  const r=lastOraclePick.ref;
+  // Toggle: aynı duruma tekrar basılırsa iptal (Aranacak'a döner)
+  if((r.status||'wait')===status){
+    r.status='wait';delete r.remindAt;
+    saveCustomers();
+    toast('Aranacak olarak işaretlendi');
+    revealOracle(lastOraclePick);
+    return;
+  }
+  openNoteModal(status,note=>{
+    if(status==='later'){
+      openRemindModal(r,()=>{
+        addCallLog(r,'later',note,r.remindAt);
+        saveCustomers();checkAchievements(true);
+        toast('Sonra ara olarak kaydedildi');
+        revealOracle(lastOraclePick);
+      });
+    }else{
+      r.status='done';delete r.remindAt;
+      addCallLog(r,'done',note,null);
+      saveCustomers();checkAchievements(true);
+      toast('Arandı olarak kaydedildi, havuzdan çıkarıldı');
+      revealOracle(lastOraclePick);
+    }
+  });
+}
+
+function toggleOracleLog(headEl){
+  const body=headEl.parentElement.querySelector('.oracle-log-body');
+  const chev=headEl.querySelector('.drawer-chevron');
+  const willOpen=body.hidden;
+  body.hidden=!willOpen;
+  if(chev)chev.classList.toggle('open',willOpen);
+}
+function oracleGoToCustomer(id){
+  showDetail(id,'oracle');
+}
+
+/* ================= Detail view ================= */
+async function showDetail(id,from){
+  returnView=from||'list';
+  curId=id;const c=cust(id);if(!c)return;
+  hideAllViews();$('view-detail').hidden=false;
+  $('tabbar').hidden=true;
+  window.scrollTo(0,0);
+  $('d-name').textContent=c.name;
+  $('d-job').innerHTML=c.job?`<span class="job-badge">${esc(c.job)}</span>`:'';
+  let info='';
+  if(c.phone)info+=`<div class="infoline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="${telHref(c.phone)}">${esc(c.phone)}</a></div>`;
+  if(c.addr)info+=`<div class="infoline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(c.addr)}</span></div>`;
+  if(c.note)info+=`<div class="infoline note">${esc(c.note)}</div>`;
+  $('d-info').innerHTML=info;
+  renderRefs();
+}
+function statusTag(st,remindAt){
+  if(st==='done')return '<span class="ref-status-tag tag-done">Arandı</span>';
+  if(st==='later')return `<span class="ref-status-tag tag-later">Sonra ara${remindAt?' · '+dateLabelShort(remindAt):''}</span>`;
+  return '<span class="ref-status-tag tag-wait">Aranacak</span>';
+}
+function renderRefs(){
+  const c=cust(curId);const refs=c.refs||[];
+  $('ref-count').textContent=refs.length;
+  const box=$('refs');
+  if(!refs.length){box.innerHTML=`<div class="empty-sm">Bu müşteri henüz referans vermedi.<br>Yukarıdaki <b>Referans</b> düğmesiyle ekleyebilirsin.</div>`;return}
+  box.innerHTML=refs.slice().reverse().map(r=>{
+    const st=r.status||'wait';
+    return `
+    <div class="ref ${st==='done'?'done-ref':''}">
+      <div class="ref-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div class="ref-body">
+        <div class="ref-name">${esc(r.name)}${statusTag(st,r.remindAt)}</div>
+        <div class="ref-sub">${r.phone?`<a href="${telHref(r.phone)}">${esc(r.phone)}</a>`:''}${r.job?(r.phone?' · ':'')+esc(r.job):''}${r.addr?' · '+esc(r.addr):''}${r.note?' · '+esc(r.note):''}</div>
+        ${(r.log&&r.log.length)?`<div class="ref-log">${r.log.slice().reverse().map(l=>`<div class="ref-log-item"><span class="rl-ic">${l.status==='done'?'✅':'🕒'}</span><div><b>${l.status==='done'?'Arandı':'Sonra ara'}${l.remindAt?' · '+dateLabelShort(l.remindAt):''}</b> <span class="rl-date">${logDate(l.at)}</span><br>${esc(l.note)}</div></div>`).join('')}</div>`:''}
+        <div class="call-status">
+          <button class="cs-btn ${st==='wait'?'active-wait':''}" onclick="setRefStatus('${r.id}','wait')">📞 Aranacak</button>
+          <button class="cs-btn ${st==='later'?'active-later':''}" onclick="startStatusChange('${r.id}','later')">🕒 Sonra ara</button>
+          <button class="cs-btn ${st==='done'?'active-done':''}" onclick="startStatusChange('${r.id}','done')">✅ Arandı</button>
+        </div>
+      </div>
+      <div class="ref-btns">
+        <button class="mini-btn" onclick="openReferenceForm('${r.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+        <button class="mini-btn del" onclick="askDeleteRef('${r.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function logDate(ts){
+  return new Date(ts).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+}
+// "Aranacak"a dönüş not gerektirmez (basit geri alma)
+function setRefStatus(id,status){
+  const c=cust(curId);const r=c.refs.find(x=>x.id===id);if(!r)return;
+  r.status=status;
+  if(status!=='later')delete r.remindAt;
+  saveCustomers();renderRefs();
+  toast('Aranacak olarak işaretlendi');
+}
+
+/* Not zorunlu akışı: Arandı / Sonra ara seçilince önce not penceresi açılır.
+   'later' seçiminde nottan sonra tarih penceresi de gelir.
+   Zaten aktif olan duruma tekrar basılırsa seçim iptal olur (Aranacak'a döner). */
+function startStatusChange(id,status){
+  const c=cust(curId);const r=c.refs.find(x=>x.id===id);if(!r)return;
+  // Toggle: aynı butona tekrar basıldıysa seçimi iptal et
+  if((r.status||'wait')===status){
+    setRefStatus(id,'wait');
+    return;
+  }
+  openNoteModal(status,note=>{
+    if(status==='later'){
+      // önce hatırlatma tarihi al, sonra logla
+      openRemindModal(r,()=>{
+        addCallLog(r,'later',note,r.remindAt);
+        saveCustomers();renderRefs();checkAchievements(true);
+      });
+    }else{
+      r.status='done';delete r.remindAt;
+      addCallLog(r,'done',note,null);
+      saveCustomers();renderRefs();checkAchievements(true);
+      toast('Arandı olarak kaydedildi');
+    }
+  });
+}
+function addCallLog(r,status,note,remindAt){
+  r.log=r.log||[];
+  r.log.push({status,note,remindAt:remindAt||null,at:Date.now()});
+}
+
+/* ---- Zorunlu not penceresi ---- */
+function openNoteModal(status,onDone){
+  noteTarget={status,onDone};
+  $('note-title').textContent=status==='done'?'Arama Notu':'Sonra Ara — Not';
+  $('note-msg').textContent=status==='done'
+    ?'Bu aramayla ilgili kısa bir açıklama yaz (zorunlu). Örneğin görüşmenin sonucu.'
+    :'Neden sonra aranacak? Kısa bir açıklama yaz (zorunlu).';
+  $('note-text').value='';
+  openModal('m-note');
+  setTimeout(()=>$('note-text').focus(),80);
+}
+function confirmNote(){
+  if(!noteTarget)return;
+  const txt=$('note-text').value.trim();
+  if(!txt){toast('Açıklama zorunlu, lütfen bir not yaz');$('note-text').focus();return}
+  const {onDone}=noteTarget;
+  closeModal('m-note');
+  const cb=onDone;noteTarget=null;
+  if(cb)cb(txt);
+}
+function cancelNote(){
+  noteTarget=null;
+  closeModal('m-note');
+}
+
+/* ================= Customer CRUD ================= */
+let editCustId=null;
+function openCustomerForm(){
+  editCustId=null;$('cust-title').textContent='Yeni Müşteri';
+  $('c-name').value=$('c-phone').value=$('c-job').value=$('c-addr').value=$('c-note').value='';
+  openModal('m-cust');$('c-name').focus();
+}
+function editCurrentCustomer(){
+  const c=cust(curId);if(!c)return;editCustId=c.id;
+  $('cust-title').textContent='Müşteriyi Düzenle';
+  $('c-name').value=c.name;$('c-phone').value=c.phone||'';$('c-job').value=c.job||'';$('c-addr').value=c.addr||'';$('c-note').value=c.note||'';
+  openModal('m-cust');
+}
+function normPhoneNum(p){return (p||'').replace(/\D/g,'')}
+function findDuplicateCustomer(d){
+  const phoneN=normPhoneNum(d.phone);
+  const nameN=d.name.trim().toLocaleLowerCase('tr');
+  return customers.find(c=>{
+    if(phoneN && normPhoneNum(c.phone)===phoneN)return true;
+    if((c.name||'').trim().toLocaleLowerCase('tr')===nameN)return true;
+    return false;
+  });
+}
+function saveCustomer(){
+  const d={name:$('c-name').value.trim(),phone:$('c-phone').value.trim(),job:$('c-job').value.trim(),addr:$('c-addr').value.trim(),note:$('c-note').value.trim()};
+  if(!d.name){toast('Ad Soyad zorunlu');$('c-name').focus();return}
+  if(!d.phone){toast('Telefon zorunlu');$('c-phone').focus();return}
+  if(editCustId){
+    Object.assign(cust(editCustId),d);toast('Müşteri güncellendi');
+    finishSaveCustomer();
+    return;
+  }
+  const dup=findDuplicateCustomer(d);
+  if(dup){
+    askConfirm('Benzer kayıt bulundu',
+      `<b>${esc(dup.name)}</b>${dup.phone?' ('+esc(dup.phone)+')':''} adında/numarasıyla zaten bir müşteri kayıtlı. Yine de yeni bir müşteri olarak eklemek istiyor musun?`,
+      ()=>{closeModal('m-confirm');insertNewCustomer(d)},
+      {label:'Evet, yine de ekle',danger:false}
+    );
+    return;
+  }
+  insertNewCustomer(d);
+}
+function insertNewCustomer(d){
+  customers.push({id:uid(),...d,refs:[],created:Date.now()});
+  toast('Müşteri eklendi');
+  finishSaveCustomer();
+  checkAchievements(true);
+}
+function finishSaveCustomer(){
+  saveCustomers();closeModal('m-cust');
+  if(curId&&curId===editCustId)showDetail(curId,returnView);else renderList();
+}
+function deleteCurrentCustomer(){
+  const c=cust(curId);if(!c)return;
+  askConfirm('Müşteriyi sil',`<b>${esc(c.name)}</b> ve verdiği tüm referanslar (${(c.refs||[]).length}) çöp kutusuna taşınacak. Oradan geri getirebilirsin.`,()=>{
+    customers=customers.filter(x=>x.id!==c.id);
+    trash.unshift({type:'customer',data:c,deletedAt:Date.now()});
+    saveCustomers();saveTrash();closeModal('m-confirm');
+    goBackFromDetail();
+    toast('Müşteri çöp kutusuna taşındı');
+  },{label:'Çöpe taşı',danger:true});
+}
+
+/* ================= Reference CRUD ================= */
+function openReferenceForm(id){
+  editRefId=id||null;
+  $('ref-title').textContent=editRefId?'Referansı Düzenle':'Yeni Referans';
+  const r=editRefId?(cust(curId).refs.find(x=>x.id===editRefId)):null;
+  $('r-name').value=r?r.name:'';$('r-phone').value=r?(r.phone||''):'';$('r-job').value=r?(r.job||''):'';$('r-addr').value=r?(r.addr||''):'';$('r-note').value=r?(r.note||''):'';
+  openModal('m-ref');if(!editRefId)$('r-name').focus();
+}
+function findDuplicateReference(c,d){
+  const nameN=d.name.trim().toLocaleLowerCase('tr');
+  const phoneN=normPhoneNum(d.phone);
+  return (c.refs||[]).find(r=>{
+    if((r.name||'').trim().toLocaleLowerCase('tr')===nameN)return true;
+    if(phoneN && normPhoneNum(r.phone)===phoneN)return true;
+    return false;
+  });
+}
+function saveReference(){
+  const d={name:$('r-name').value.trim(),phone:$('r-phone').value.trim(),job:$('r-job').value.trim(),addr:$('r-addr').value.trim(),note:$('r-note').value.trim()};
+  if(!d.name){toast('Ad Soyad zorunlu');$('r-name').focus();return}
+  const c=cust(curId);
+  if(editRefId){
+    Object.assign(c.refs.find(x=>x.id===editRefId),d);toast('Referans güncellendi');
+    finishSaveReference();
+    return;
+  }
+  const dup=findDuplicateReference(c,d);
+  if(dup){
+    askConfirm('Benzer kayıt bulundu',
+      `<b>${esc(dup.name)}</b> adında bu müşteri için zaten bir referans kayıtlı. Yine de eklemek istiyor musun?`,
+      ()=>{closeModal('m-confirm');insertNewReference(c,d)},
+      {label:'Evet, yine de ekle',danger:false}
+    );
+    return;
+  }
+  insertNewReference(c,d);
+}
+function insertNewReference(c,d){
+  c.refs.push({id:uid(),...d,status:'wait',created:Date.now()});
+  toast('Referans eklendi');
+  finishSaveReference();
+  checkAchievements(true);
+}
+function finishSaveReference(){
+  saveCustomers();closeModal('m-ref');renderRefs();renderRank();
+}
+function askDeleteRef(id){
+  const r=cust(curId).refs.find(x=>x.id===id);if(!r)return;
+  askConfirm('Referansı sil',`<b>${esc(r.name)}</b> referansı çöp kutusuna taşınacak. Oradan geri getirebilirsin.`,()=>{
+    const c=cust(curId);c.refs=c.refs.filter(x=>x.id!==id);
+    trash.unshift({type:'reference',data:r,customerId:c.id,customerName:c.name,deletedAt:Date.now()});
+    saveCustomers();saveTrash();closeModal('m-confirm');renderRefs();renderRank();toast('Referans çöp kutusuna taşındı');
+  },{label:'Çöpe taşı',danger:true});
+}
+
+/* ================= Achievements ================= */
+function checkAchievements(celebrate){
+  const s=computeAchStats();
+  const newly=ACH.filter(a=>achUnlocked(a,s)&&!achSeen.includes(a.id));
+  if(newly.length){
+    achSeen=achSeen.concat(newly.map(a=>a.id));saveAch();
+    if(celebrate){const a=newly[newly.length-1];$('cel-ic').textContent=a.ic;$('cel-t').textContent=a.t;$('cel-m').textContent=a.m;openModal('celebrate')}
+  }
+  renderRank();
+}
+function openAchievements(){
+  const s=computeAchStats();
+  const unlocked=ACH.filter(a=>achUnlocked(a,s)).length;
+  $('ach-summary').textContent=`${unlocked}/${ACH.length} başarım açıldı`;
+  // Açılanlar üstte, kilitliler ilerlemeye göre altta
+  const sorted=ACH.map(a=>({a,done:achUnlocked(a,s),p:a.check(s)}))
+    .sort((x,y)=>(y.done-x.done)||(y.p-x.p));
+  $('ach-list').innerHTML=sorted.map(({a,done,p})=>{
+    const cur=a.cur?a.cur(s):(done?a.goal:0);
+    const goal=a.goal||1;
+    const pct=Math.round(Math.min(1,p)*100);
+    const prog=(goal>1&&!done)?`<div class="ach-prog"><div class="ach-prog-bar" style="width:${pct}%"></div></div><div class="ach-prog-txt">${cur}/${goal}</div>`:'';
+    return `<div class="ach ${done?'':'locked'}">
+      <div class="ach-ic">${a.ic}</div>
+      <div class="ach-t"><b>${esc(a.t)}</b><span>${esc(a.m)}</span>${prog}</div>
+      <div class="ach-n">${done?'✓':''}</div>
+    </div>`;
+  }).join('');
+  openModal('m-ach');
+}
+
+/* ================= Modal helpers ================= */
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+function askConfirm(title,msg,fn,opts){
+  opts=opts||{};
+  $('confirm-title').textContent=title;
+  $('confirm-msg').innerHTML=msg;
+  confirmFn=fn;
+  const btn=$('confirm-yes');
+  btn.textContent=opts.label||'Evet, sil';
+  btn.className=opts.danger===false?'btn-primary':'btn-danger';
+  openModal('m-confirm');
+}
+$('confirm-yes').onclick=()=>{if(confirmFn)confirmFn()};
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
+  if(e.target===o){
+    // Modal dışına tıklanınca ilgili bekleyen işlemi iptal et
+    if(o.id==='m-note')noteTarget=null;
+    if(o.id==='m-remind')remindTarget=null;
+    closeModal(o.id);
+  }
+}));
+
+/* ================= Ayarlar / Yedekleme / PIN ================= */
+function openSettings(){
+  renderPinSettings();
+  purgeExpiredTrash();
+  // Tüm çekmeceler varsayılan kapalı açılsın
+  document.querySelectorAll('#m-settings .drawer-body').forEach(b=>b.hidden=true);
+  document.querySelectorAll('#m-settings .drawer-chevron').forEach(ch=>ch.classList.remove('open'));
+  $('trash-drawer').hidden=true;
+  $('trash-chevron').classList.remove('open');
+  renderTrashBadge();
+  renderTrash();
+  openModal('m-settings');
+}
+
+/* ================= Çöp Kutusu ================= */
+// Genel ayar çekmecesi: başlığa tıklanınca yanındaki .drawer-body açılır/kapanır
+function toggleSettingsDrawer(headEl){
+  const body=headEl.parentElement.querySelector('.drawer-body');
+  const chev=headEl.querySelector('.drawer-chevron');
+  if(!body)return;
+  const willOpen=body.hidden;
+  body.hidden=!willOpen;
+  if(chev)chev.classList.toggle('open',willOpen);
+}
+function toggleTrashDrawer(){
+  const drawer=$('trash-drawer'),chev=$('trash-chevron');
+  const willOpen=drawer.hidden;
+  drawer.hidden=!willOpen;
+  chev.classList.toggle('open',willOpen);
+  if(willOpen)renderTrash();
+}
+function renderTrashBadge(){
+  const badge=$('trash-count-badge');
+  if(trash.length){badge.hidden=false;badge.textContent=trash.length}
+  else{badge.hidden=true}
+}
+function renderTrash(){
+  renderTrashBadge();
+  const box=$('trash-body');
+  if(!trash.length){box.innerHTML=`<div class="empty-sm">Çöp kutusu boş.</div>`;return}
+  box.innerHTML=trash.map((t,i)=>{
+    const isCust=t.type==='customer';
+    const title=isCust?t.data.name:t.data.name;
+    const sub=isCust
+      ?`Müşteri · ${(t.data.refs||[]).length} referans`
+      :`Referans · ${esc(t.customerName||'')} müşterisinden`;
+    const left=trashDaysLeft(t);
+    const leftTxt=left<=0?'bugün silinecek':(left+' gün sonra silinir');
+    return `<div class="trash-item">
+      <div class="trash-ic">${isCust?'👤':'🔗'}</div>
+      <div class="trash-main"><b>${esc(title)}</b><span>${sub} · <span class="trash-ttl">${leftTxt}</span></span></div>
+      <div class="trash-actions">
+        <button class="mini-btn" title="Geri getir" onclick="restoreTrash(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.36 2.64L3 8"/><path d="M3 3v5h5"/></svg></button>
+        <button class="mini-btn del" title="Kalıcı sil" onclick="purgeTrash(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+      </div>
+    </div>`;
+  }).join('')+(trash.length>1?`<button class="btn-ghost" style="width:100%;margin-top:10px" onclick="emptyTrashAsk()">Çöp Kutusunu Boşalt</button>`:'');
+}
+function restoreTrash(i){
+  const t=trash[i];if(!t)return;
+  if(t.type==='customer'){
+    // aynı id varsa yeni id ver
+    if(customers.some(c=>c.id===t.data.id))t.data.id=uid();
+    customers.push(t.data);
+    toast('Müşteri geri getirildi');
+  }else{
+    const c=cust(t.customerId);
+    if(!c){
+      toast('Bu referansın müşterisi artık yok, geri getirilemedi');
+      return;
+    }
+    c.refs=c.refs||[];
+    if(c.refs.some(r=>r.id===t.data.id))t.data.id=uid();
+    c.refs.push(t.data);
+    toast('Referans geri getirildi');
+  }
+  trash.splice(i,1);
+  saveCustomers();saveTrash();
+  renderTrash();renderList();
+  if(!$('view-detail').hidden&&curId)renderRefs();
+}
+function purgeTrash(i){
+  const t=trash[i];if(!t)return;
+  const nm=t.data&&t.data.name?t.data.name:'bu kayıt';
+  askConfirm('Kalıcı sil',`<b>${esc(nm)}</b> kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misin?`,()=>{
+    trash.splice(i,1);
+    saveTrash();closeModal('m-confirm');renderTrash();
+    toast('Kalıcı olarak silindi');
+  },{label:'Kalıcı sil',danger:true});
+}
+function emptyTrashAsk(){
+  askConfirm('Çöp kutusunu boşalt',`Çöp kutusundaki <b>${trash.length}</b> kayıt kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misin?`,()=>{
+    trash=[];
+    saveTrash();closeModal('m-confirm');renderTrash();
+    toast('Çöp kutusu boşaltıldı');
+  },{label:'Hepsini sil',danger:true});
+}
+
+// ---- Yedekleme (JSON dışa/içe aktarma) ----
+function exportBackup(){
+  const payload={app:'referans-paneli',version:3,exportedAt:new Date().toISOString(),customers,achSeen,trash,aStat};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='referans-paneli-yedek-'+fmtDate(new Date())+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  aStat.backupDone=true;saveAStat();checkAchievements(true);
+  toast('Yedek indirildi');
+}
+
+/* ---- Excel / Word dışa aktarma (kütüphanesiz) ---- */
+function statusText(st){return st==='done'?'Arandı':st==='later'?'Sonra ara':'Aranacak'}
+function downloadBlob(content,filename,mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+// Her referans için bir satır; müşteri bilgisi tekrarlanır (düz tablo).
+function buildExportRows(){
+  const rows=[];
+  customers.forEach(c=>{
+    if((c.refs||[]).length===0){
+      rows.push({cName:c.name,cPhone:c.phone||'',cJob:c.job||'',cAddr:c.addr||'',
+        rName:'(referans yok)',rPhone:'',rJob:'',rAddr:'',rStatus:'',rRemind:'',rNote:'',rLog:''});
+    }else{
+      c.refs.forEach(r=>{
+        const logTxt=(r.log||[]).map(l=>`${logDate(l.at)} - ${statusText(l.status)}${l.remindAt?' ('+l.remindAt+')':''}: ${l.note}`).join(' | ');
+        rows.push({
+          cName:c.name,cPhone:c.phone||'',cJob:c.job||'',cAddr:c.addr||'',
+          rName:r.name,rPhone:r.phone||'',rJob:r.job||'',rAddr:r.addr||'',
+          rStatus:statusText(r.status||'wait'),rRemind:r.remindAt||'',rNote:r.note||'',rLog:logTxt
+        });
+      });
+    }
+  });
+  return rows;
+}
+const EXPORT_HEADERS=['Müşteri Adı','Müşteri Tel','Müşteri Meslek','Müşteri Adres',
+  'Referans Adı','Referans Tel','Referans Meslek','Referans Adres','Durum','Hatırlatma','Not','Arama Geçmişi'];
+function rowValues(r){return [r.cName,r.cPhone,r.cJob,r.cAddr,r.rName,r.rPhone,r.rJob,r.rAddr,r.rStatus,r.rRemind,r.rNote,r.rLog]}
+
+function htmlTableForExport(){
+  const rows=buildExportRows();
+  const th=EXPORT_HEADERS.map(h=>`<th style="background:#0d7f8a;color:#fff;border:1px solid #999;padding:6px;text-align:left">${esc(h)}</th>`).join('');
+  const trs=rows.map(r=>`<tr>${rowValues(r).map(v=>`<td style="border:1px solid #999;padding:5px;mso-number-format:'\\@'">${esc(String(v||''))}</td>`).join('')}</tr>`).join('');
+  return {rows,html:`<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px"><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`};
+}
+
+function exportExcel(){
+  const {rows,html}=htmlTableForExport();
+  if(!rows.length){toast('Dışa aktarılacak kayıt yok');return}
+  const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Referanslar</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>${html}</body></html>`;
+  downloadBlob('\ufeff'+doc,'referanslar-'+fmtDate(new Date())+'.xls','application/vnd.ms-excel;charset=utf-8');
+  aStat.exportCount=(aStat.exportCount||0)+1;saveAStat();checkAchievements(true);
+  toast('Excel dosyası indirildi');
+}
+
+function exportWord(){
+  const {rows,html}=htmlTableForExport();
+  if(!rows.length){toast('Dışa aktarılacak kayıt yok');return}
+  const today=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Referanslar</title></head><body style="font-family:Arial,sans-serif">
+    <h1 style="color:#0a5b64">Referans Paneli — Kayıtlar</h1>
+    <p style="color:#555">Dışa aktarma tarihi: ${today} · Toplam ${rows.length} kayıt</p>
+    ${html}
+  </body></html>`;
+  downloadBlob('\ufeff'+doc,'referanslar-'+fmtDate(new Date())+'.doc','application/msword;charset=utf-8');
+  aStat.exportCount=(aStat.exportCount||0)+1;saveAStat();checkAchievements(true);
+  toast('Word dosyası indirildi');
+}
+function importBackupFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    let data;
+    try{data=JSON.parse(e.target.result)}catch(err){toast('Geçersiz yedek dosyası');return}
+    if(!data||!Array.isArray(data.customers)){toast('Bu dosya bir referans paneli yedeği gibi görünmüyor');return}
+    askConfirm('Yedekten geri yükle',
+      `Bu dosyada <b>${data.customers.length}</b> müşteri kaydı var. Geri yüklersen cihazdaki <b>mevcut tüm veriler bunun üzerine yazılacak</b>. Emin misin?`,
+      ()=>{
+        customers=data.customers;
+        achSeen=Array.isArray(data.achSeen)?data.achSeen:[];
+        if(Array.isArray(data.trash))trash=data.trash;
+        if(data.aStat&&typeof data.aStat==='object')aStat=Object.assign({oracleUsed:0,backupDone:false,usedDark:false,exportCount:0},data.aStat);
+        saveCustomers();saveAch();saveTrash();saveAStat();
+        closeModal('m-confirm');closeModal('m-settings');
+        showList();
+        toast('Yedek geri yüklendi');
+      },
+      {label:'Evet, üzerine yaz',danger:true}
+    );
+  };
+  reader.onerror=()=>toast('Dosya okunamadı');
+  reader.readAsText(file);
+  $('import-file').value='';
+}
+
+// ---- PIN kilidi ----
+function hasPinSet(){return !!localStorage.getItem(PINKEY)}
+function renderPinSettings(){
+  const body=$('pin-settings-body');
+  if(hasPinSet()){
+    body.innerHTML=`
+      <p class="settings-desc">✅ PIN kilidi aktif. Panel her açılışta PIN isteyecek.</p>
+      <button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="renderPinForm()">PIN'i Değiştir</button>
+      <button class="btn-danger" style="width:100%" onclick="removePinAsk()">PIN Kilidini Kaldır</button>`;
+  }else{
+    renderPinForm();
+  }
+}
+function renderPinForm(){
+  const body=$('pin-settings-body');
+  body.innerHTML=`
+    <p class="settings-desc">Panel açılışını 4 haneli bir PIN ile koru. Aynı cihazı kullanan başkalarının müşteri bilgilerini görmesini engeller.</p>
+    <div class="field"><label>Yeni PIN</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pin-new1" placeholder="••••"></div>
+    <div class="field"><label>PIN Tekrar</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pin-new2" placeholder="••••"></div>
+    <button class="btn-primary" style="width:100%" onclick="setNewPin()">PIN Belirle</button>`;
+}
+function setNewPin(){
+  const p1=$('pin-new1').value.trim(),p2=$('pin-new2').value.trim();
+  if(!/^\d{4}$/.test(p1)){toast('PIN 4 haneli rakam olmalı');return}
+  if(p1!==p2){toast('PIN\'ler eşleşmiyor');return}
+  localStorage.setItem(PINKEY,p1);
+  panelUnlocked=true; // yeni kurulumda bu oturumda açık kalsın; sonraki açılışta soracak
+  renderPinSettings();
+  toast('PIN kilidi kuruldu. Bir sonraki açılışta panel PIN soracak.');
+}
+function removePinAsk(){
+  askConfirm('PIN kilidini kaldır','Panel bir daha açılışta PIN sormayacak. Emin misin?',()=>{
+    localStorage.removeItem(PINKEY);
+    panelUnlocked=true;
+    closeModal('m-confirm');
+    renderPinSettings();
+    toast('PIN kilidi kaldırıldı');
+  },{label:'Evet, kaldır',danger:true});
+}
+function checkLock(){
+  // Her sayfa yüklemesinde (uygulama her açılışında) PIN varsa kilidi göster.
+  if(hasPinSet() && !panelUnlocked){
+    $('pin-lock').hidden=false;
+    setTimeout(()=>$('pin-input').focus(),80);
+  }
+}
+function tryUnlock(){
+  const val=$('pin-input').value.trim();
+  const saved=localStorage.getItem(PINKEY);
+  if(val && val===saved){
+    panelUnlocked=true;
+    $('pin-lock').hidden=true;
+    $('pin-input').value='';$('pin-lock-error').textContent='';
+  }else{
+    $('pin-lock-error').textContent='Yanlış PIN, tekrar dene';
+    $('pin-input').value='';$('pin-input').focus();
+  }
+}
+$('pin-input')&&$('pin-input').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock()});
+function forgotPin(){
+  askConfirm('PIN unutuldu mu?',
+    'Güvenli bir PIN kurtarma yöntemi yok. Devam edersen bu cihazdaki <b>tüm müşteri ve referans verileri silinecek</b>. Daha önce Ayarlar → Yedekleme bölümünden bir yedek indirdiysen, sıfırladıktan sonra o dosyayı geri yükleyebilirsin. Devam etmek istiyor musun?',
+    ()=>{
+      localStorage.removeItem(PINKEY);
+      localStorage.removeItem(CK);
+      localStorage.removeItem(AK);
+      location.reload();
+    },
+    {label:'Evet, verileri sil ve sıfırla',danger:true}
+  );
+}
+
+/* ================= Hatırlatmalar (Sonra Ara) ================= */
+function dateLabelShort(dateStr){
+  const [y,m,d]=dateStr.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+}
+function openRemindModal(ref,onSaved){
+  remindTarget={ref,onSaved};
+  const d=new Date();d.setDate(d.getDate()+1);
+  $('remind-date').value=ref.remindAt||fmtDate(d);
+  openModal('m-remind');
+}
+function confirmRemind(){
+  if(!remindTarget)return;
+  const val=$('remind-date').value;
+  if(!val){toast('Bir tarih seç');return}
+  const {ref,onSaved}=remindTarget;
+  ref.status='later';ref.remindAt=val;
+  saveCustomers();
+  closeModal('m-remind');
+  toast('Hatırlatma kuruldu: '+dateLabelShort(val));
+  if(onSaved)onSaved();
+  remindTarget=null;
+}
+function openRemindForDetailRef(id){
+  const c=cust(curId);const r=c&&c.refs.find(x=>x.id===id);if(!r)return;
+  openRemindModal(r,()=>renderRefs());
+}
+function openRemindForOraclePick(){
+  if(!lastOraclePick)return;
+  openRemindModal(lastOraclePick.ref,()=>revealOracle(lastOraclePick));
+}
+function dueReminders(){
+  const today=fmtDate(new Date());
+  const out=[];
+  customers.forEach(c=>{
+    (c.refs||[]).forEach(r=>{
+      if(r.status==='later' && r.remindAt && r.remindAt<=today)out.push({ref:r,customer:c});
+    });
+  });
+  out.sort((a,b)=>a.ref.remindAt<b.ref.remindAt?-1:1);
+  return out;
+}
+function renderReminderBanner(){
+  const due=dueReminders();
+  const box=$('remind-banner');
+  if(!due.length){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  const items=due.slice(0,5).map(({ref,customer})=>`
+    <div class="remind-item">
+      <div class="remind-item-main"><b>${esc(ref.name)}</b><span>${esc(customer.name)} referansı · ${dateLabelShort(ref.remindAt)}</span></div>
+      ${ref.phone?`<a class="remind-call" href="${telHref(ref.phone)}">📞</a>`:''}
+    </div>`).join('');
+  const more=due.length>5?`<div class="remind-more">+${due.length-5} tane daha</div>`:'';
+  box.innerHTML=`<div class="remind-banner-inner"><div class="remind-title">⏰ ${due.length} hatırlatma bekliyor</div>${items}${more}</div>`;
+}
+
+/* ================= Gece / Gündüz Modu ================= */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme==='dark'?'dark':'light');
+}
+function loadTheme(){
+  let t;
+  try{t=localStorage.getItem(THEMEKEY)}catch(e){}
+  applyTheme(t==='dark'?'dark':'light');
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  const next=cur==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem(THEMEKEY,next)}catch(e){}
+  if(next==='dark'){aStat.usedDark=true;saveAStat();checkAchievements(true)}
+}
+
+/* ================= Init ================= */
+loadTheme();
+loadAll();
+checkLock();
+</script>
+</body>
+</html>
